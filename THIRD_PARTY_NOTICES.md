@@ -8,7 +8,7 @@
   attribution; naming compatibility does not establish independent authorship.
   Ownership and redistribution scope require project-owner review before publication.
 - Slime integration originated in a Slime working tree. The compatibility baseline
-  is recorded in examples/slime/SLIME_COMMIT. Slime's Apache-2.0 license text is
+  is recorded in examples/rl_frameworks/slime/SLIME_COMMIT. Slime's Apache-2.0 license text is
   reproduced in third_party/slime/LICENSE; original attribution is retained in the
   reference source rather than copying the entire training framework here.
 - The release does not bundle Slime, Megatron, SGLang, tokenizer/model weights,

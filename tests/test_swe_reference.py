@@ -24,7 +24,7 @@ NUM_GPUS = 0
 
 def test_real_tool_clis_in_disposable_directory():
     pytest.importorskip("chardet")
-    from examples.swe.tools_smoke import run_demo
+    from examples.tasks.swe.tools_smoke import run_demo
     assert all(v == "PASS" or v is True for v in run_demo().values())
 
 
@@ -212,7 +212,7 @@ def test_openclaw_lifecycle_and_result_without_network(monkeypatch, tmp_path):
 async def test_swe_environment_runs_through_public_harness(monkeypatch, branch):
     import torch
     from collections import defaultdict
-    from examples.mock_branch.demo import CharacterTokenizer, call
+    from examples.harness.mock_branch.demo import CharacterTokenizer, call
     from fleetor.harness.common.backend import create_backend
     from fleetor.harness.single.single_agent_harness import SingleAgentHarness, SingleAgentHarnessConfig
     from fleetor.harness.branch.branch_harness import BranchHarness

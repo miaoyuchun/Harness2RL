@@ -1,6 +1,6 @@
 # Add a Harness or environment
 
-Start with `examples/mock_branch/demo.py` and `src/fleetor/env/toy.py`.
+Start with `examples/harness/mock_branch/demo.py` and `src/fleetor/env/toy.py`.
 
 ## New environment
 

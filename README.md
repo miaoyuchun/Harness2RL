@@ -2,7 +2,7 @@
 
 **A Plug-and-Play Multi-Agent Harness Framework for RL**
 
-[简体中文](README_zh.md) · [Architecture](docs/architecture.md) · [RL integration](docs/integrate_rl_framework.md) · [Slime example](examples/slime/README.md)
+[简体中文](README_zh.md) · [Architecture](docs/architecture.md) · [RL integration](docs/integrate_rl_framework.md) · [Slime example](examples/rl_frameworks/slime/README.md)
 
 Harness2RL lets you design and evaluate a multi-agent workflow, then reuse its
 execution logic in RL training. Define how agents split tasks, interact with tools,
@@ -19,7 +19,7 @@ The framework brings together two capabilities:
   and independent sequence boundaries.
 
 The installable project is `harness2rl`; the implementation keeps the Python
-namespace `fleetor`. Slime is a worked integration example under `examples/slime/`.
+namespace `fleetor`. Slime is a worked integration example under `examples/rl_frameworks/slime/`.
 The core uses framework-independent interfaces; other trainers can implement the
 [documented contract](docs/integrate_rl_framework.md).
 
@@ -96,7 +96,7 @@ cd Harness2RL
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev,deepresearch]'
-python -m examples.mock_branch.demo
+python -m examples.harness.mock_branch.demo
 python -m pytest -q -p no:cacheprovider
 ```
 
@@ -124,7 +124,7 @@ required by the default install or imported by the core at startup.
 
 | Use case | Included implementation | Start here |
 |---|---|---|
-| Local collaboration demo | Complete scripted main/sub episode | [Mock branch example](examples/mock_branch/demo.py) |
+| Local collaboration demo | Complete scripted main/sub episode | [Mock branch example](examples/harness/mock_branch/demo.py) |
 | DeepResearch | Search/browse environment, task parsing, reward and evaluation entrypoint | [DeepResearch guide](docs/deepresearch.md) |
 | SWE/coding | Bash, search, file editor, prompts, environment adapter, test grading and evaluation CLI | [SWE guide](docs/swe.md) |
 | New sandbox | Local/Docker/PaaS/OpenClaw lifecycle and execution references | [Sandbox integration guide](docs/sandbox_integration.md) |
@@ -135,7 +135,7 @@ Run them on a synthetic temporary file:
 
 ```bash
 python -m pip install -e '.[tools]'
-python -m examples.swe.tools_smoke
+python -m examples.tasks.swe.tools_smoke
 ```
 
 Real task execution needs your model endpoint, task data, services or sandbox
@@ -157,7 +157,7 @@ Reuse the framework's rollout hooks and implement the following boundaries:
 | Policy lifecycle | Retain the framework's update, checkpoint and serving-weight synchronization |
 
 Start with the [generic integration guide](docs/integrate_rl_framework.md), then the
-[Slime example](examples/slime/README.md). The example includes the sampling bridge,
+[Slime example](examples/rl_frameworks/slime/README.md). The example includes the sampling bridge,
 trajectory-to-`Sample` conversion, task factories, training/submission templates,
 and a five-file patch against a pinned Slime revision. Everything is in this one
 project; install `harness2rl` once and load the example from the source checkout.
@@ -195,13 +195,17 @@ certified training configurations. Other RL frameworks need their own adapter te
 
 ## Repository map
 
+Examples are grouped by [Harness, task, and RL-framework integration](examples/README.md).
+
 ```text
 src/fleetor/             Agent, Harness, runner, backends and trajectories
   env/                   Task adapters, coding-tool schemas and scripts
   sandbox/               Repository setup, lifecycle and test grading
-examples/mock_branch/    Framework-independent CPU example
-examples/swe/            Real coding-tool smoke test and reference entrypoints
-examples/slime/          Slime adapter, pinned revision, patch and launch templates
+examples/
+  harness/mock_branch/   Framework-independent collaboration demo
+  tasks/deepresearch/    Example DeepResearch task data
+  tasks/swe/             Coding-tool execution example
+  rl_frameworks/slime/   Slime adapter, pinned revision, patch and launch templates
 scripts/                 Standalone DeepResearch and SWE evaluation
 configs/                 Example configurations without private deployment defaults
 docs/                    Architecture, contracts, task and extension guides

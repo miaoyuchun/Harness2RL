@@ -31,7 +31,7 @@ not mean its external deployment has been validated or its SDK redistributed.
 - Remove the private search endpoint default and optional ARES logger import.
 - Add public run_episode_async with explicit caller-owned environment cleanup.
 - Keep one installable distribution, harness2rl; put the Slime reference code,
-  pinned revision, patch and scripts together under examples/slime. Remove private
+  pinned revision, patch and scripts together under examples/rl_frameworks/slime. Remove private
   filesystem imports; example loading uses an explicit source path.
 - Add a task-factory module selector, local toy task and evaluation-aware context limit.
 - Reject unsupported partial rollout / top-p replay and malformed token trajectories.
@@ -94,3 +94,11 @@ Third-party provenance review before public distribution; full multi-turn Qwen t
 real SGLang sampling; GPU PPO/GRPO update and weight-sync verification; distributed
 CP/DP collective regression; hosted CI execution. CPU success does not establish
 these claims. No production experiment was restarted for release validation.
+
+## Example organization
+
+Examples are grouped under `examples/harness/`, `examples/tasks/`, and
+`examples/rl_frameworks/`. Slime is a framework-side integration example;
+DeepResearch and SWE are task examples. Import paths, launch-script root discovery,
+CI commands and documentation follow this layout. Core execution and RL algorithms
+are unchanged.

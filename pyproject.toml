@@ -29,7 +29,7 @@ include = ["/src", "/scripts", "/configs", "/examples", "/tests", "/docs", "/too
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "examples/slime", "."]
+pythonpath = ["src", "examples/rl_frameworks/slime", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["tokenizer: requires a user-supplied local model tokenizer"]

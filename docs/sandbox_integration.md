@@ -75,7 +75,7 @@ OpenClaw 采用「容器里已有 agent，向外请求 LLM」模式。参考
 
 ```bash
 python -m pip install -e '.[dev,swe]'
-python -m examples.swe.tools_smoke
+python -m examples.tasks.swe.tools_smoke
 python -m pytest tests/test_swe_reference.py -q -p no:cacheprovider
 ```
 

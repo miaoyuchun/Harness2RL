@@ -64,7 +64,7 @@ logprobs recomputed by the trainer. Off-policy correction and temperature/top-p
 semantics belong to the trainer's algorithm; exporting a float array alone does
 not establish that they match. The Slime example conservatively rejects top_p != 1.
 
-Example implementation: [SGLang bridge](../examples/slime/slime_example/sglang_bridge.py).
+Example implementation: [SGLang bridge](../examples/rl_frameworks/slime/slime_example/sglang_bridge.py).
 A different inference server implements this boundary without importing Slime.
 
 ## 3. Run one episode and release resources
@@ -103,7 +103,7 @@ Keep the following identities distinct:
 Prompt and episode IDs are assigned by the RL framework, not inferred from Agent
 count or from task text. The trajectory's `sample_index` is local to one episode.
 Do not reuse one mutable runner/Harness/environment concurrently across episodes.
-See the [framework-independent demo](../examples/mock_branch/demo.py) for construction.
+See the [framework-independent demo](../examples/harness/mock_branch/demo.py) for construction.
 
 ## 4. Convert trajectories without changing their meaning
 
@@ -129,7 +129,7 @@ Use existing multi-sample returns if available. Otherwise adapt the rollout
 collector, collator and sample metadata to accept variable numbers of sequences
 per episode. Packed batches must preserve attention and position boundaries.
 
-Example converter: [trajectory_to_sample.py](../examples/slime/slime_example/trajectory_to_sample.py).
+Example converter: [trajectory_to_sample.py](../examples/rl_frameworks/slime/slime_example/trajectory_to_sample.py).
 Its use of Slime's `Sample` is an implementation choice, not a required core type.
 
 ## 5. Preserve the chosen objective through batching
@@ -234,6 +234,6 @@ serialization beyond the current reference example.
 
 CPU contract tests are useful but cannot certify distributed collectives, actual
 inference logprob semantics or policy synchronization. Record the tested framework
-revision and unsupported configurations. [The Slime example](../examples/slime/README.md)
+revision and unsupported configurations. [The Slime example](../examples/rl_frameworks/slime/README.md)
 shows the code mapping and exact patch; [validation](../VALIDATION.md) states which
 checks have actually run for this release.

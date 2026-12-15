@@ -22,7 +22,7 @@ from slime.utils.multi_agent_contract import validate_loss_weights, loss_mask_to
 from slime_example.trajectory_to_sample import trajectory_to_samples
 from slime_example.reward_grouping import post_process_rewards
 from slime_example.sglang_bridge import SGLangGenerateHook
-from examples.mock_branch.demo import run_demo
+from examples.harness.mock_branch.demo import run_demo
 
 
 @pytest.mark.asyncio

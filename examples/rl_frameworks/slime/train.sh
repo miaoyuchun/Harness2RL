@@ -6,9 +6,9 @@ set -euo pipefail
 : "${HF_CHECKPOINT:?Set HF_CHECKPOINT to a local Qwen3 model/tokenizer}"
 : "${MODEL_ARGS_FILE:?Set MODEL_ARGS_FILE to the matching Slime Qwen3 model args script}"
 : "${ACTOR_CHECKPOINT:?Set ACTOR_CHECKPOINT to a compatible Slime/Megatron checkpoint}"
-RELEASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+RELEASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 # The adapter is example source, included in this checkout, not a second distribution.
-export PYTHONPATH="$RELEASE_ROOT/examples/slime:$SLIME_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$RELEASE_ROOT/examples/rl_frameworks/slime:$SLIME_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 ALGORITHM="${ALGORITHM:-grpo}"
 export FLEETOR_TASK_MODULE="${FLEETOR_TASK_MODULE:-slime_example.tasks.toy}"
 export FLEETOR_PER_TURN_MAX_NEW_TOKENS="${FLEETOR_PER_TURN_MAX_NEW_TOKENS:-1024}"
@@ -27,7 +27,7 @@ python train.py "${MODEL_ARGS[@]}" \
     --finetune --no-load-optim --no-load-rng \
     --rollout-function-path slime.rollout.sglang_rollout.generate_rollout \
     --custom-generate-function-path slime_example.generate.generate \
-    --prompt-data "$RELEASE_ROOT/examples/slime/prompts.jsonl" \
+    --prompt-data "$RELEASE_ROOT/examples/rl_frameworks/slime/prompts.jsonl" \
     --input-key prompt --label-key label --metadata-key metadata --apply-chat-template \
     --rollout-global-dataset --rollout-shuffle --num-rollout 2 \
     --rollout-batch-size 2 --n-samples-per-prompt 2 --global-batch-size 4 \

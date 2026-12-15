@@ -26,7 +26,7 @@ def main(argv=None):
     missing = [name for name in required if not os.environ.get(name)]
     if missing:
         parser.error("Set required environment variables: " + ", ".join(missing))
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     env_vars = {name: os.environ[name] for name in required}
     # Paths are shared mounts, with the same core/runtime installed on all nodes.
     for name in required:
@@ -36,14 +36,14 @@ def main(argv=None):
     env_vars.setdefault("FLEETOR_PER_TURN_MAX_NEW_TOKENS", "1024")
     env_vars["ALGORITHM"] = algorithm
     env_vars["WANDB_MODE"] = os.environ.get("WANDB_MODE", "disabled")
-    pythonpath = [str(root / "examples/slime"), env_vars["SLIME_ROOT"]]
+    pythonpath = [str(root / "examples/rl_frameworks/slime"), env_vars["SLIME_ROOT"]]
     if os.environ.get("PYTHONPATH"):
         pythonpath.append(os.environ["PYTHONPATH"])
     env_vars["PYTHONPATH"] = os.pathsep.join(pythonpath)
     training_args = cli.training_args
     if training_args[:1] == ["--"]:
         training_args = training_args[1:]
-    entrypoint = ["bash", str(root / "examples/slime/train.sh"), *training_args]
+    entrypoint = ["bash", str(root / "examples/rl_frameworks/slime/train.sh"), *training_args]
     if cli.dry_run:
         print(json.dumps({"address": cli.address, "entrypoint": entrypoint,
                           "env_var_names": sorted(env_vars)}, indent=2))

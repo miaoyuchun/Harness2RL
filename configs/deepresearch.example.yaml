@@ -27,7 +27,7 @@ harness:
 environment:
   sandbox:
     type: deep_research
-    task_file: examples/deepresearch/tasks.jsonl
+    task_file: examples/tasks/deepresearch/tasks.jsonl
     service_url: http://127.0.0.1:8010
     judge_api_base: http://127.0.0.1:30001/v1
     judge_api_key: ""

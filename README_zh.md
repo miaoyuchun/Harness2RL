@@ -2,7 +2,7 @@
 
 **A Plug-and-Play Multi-Agent Harness Framework for RL**
 
-[English](README.md) · [架构](docs/architecture.md) · [RL 框架接入](docs/integrate_rl_framework.md) · [Slime 示例](examples/slime/README.md)
+[English](README.md) · [架构](docs/architecture.md) · [RL 框架接入](docs/integrate_rl_framework.md) · [Slime 示例](examples/rl_frameworks/slime/README.md)
 
 **先设计和评估多智能体协作，再将同一套 Harness 执行逻辑接入 RL 训练。**
 
@@ -17,7 +17,7 @@ Harness2RL 面向需要反复调整任务分解、Agent 调度和工具交互，
   角色权重及独立样本边界。
 
 安装包名为 `harness2rl`，Python 模块继续使用 `fleetor`。
-Slime 是 `examples/slime/` 下的完整接入参考。核心接口不依赖特定训练框架；
+Slime 是 `examples/rl_frameworks/slime/` 下的完整接入参考。核心接口不依赖特定训练框架；
 其他框架可以根据[通用契约](docs/integrate_rl_framework.md)实现自己的适配层。
 
 ## 整体架构
@@ -84,7 +84,7 @@ cd Harness2RL
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev,deepresearch]'
-python -m examples.mock_branch.demo
+python -m examples.harness.mock_branch.demo
 python -m pytest -q -p no:cacheprovider
 ```
 
@@ -109,7 +109,7 @@ python -m pytest -q -p no:cacheprovider
 
 | 场景 | 已提供的实现 | 入口 |
 |---|---|---|
-| 本地协作演示 | 完整的固定响应 main/sub episode | [Mock branch 示例](examples/mock_branch/demo.py) |
+| 本地协作演示 | 完整的固定响应 main/sub episode | [Mock branch 示例](examples/harness/mock_branch/demo.py) |
 | DeepResearch | 搜索/浏览环境、任务解析、奖励和独立评估入口 | [DeepResearch 说明](docs/deepresearch.md) |
 | SWE/coding | Bash、搜索、文件编辑、提示、环境适配、测试评分和评测 CLI | [SWE 说明](docs/swe.md) |
 | 新沙箱接入 | Local/Docker/PaaS/OpenClaw 的生命周期与执行参考 | [沙箱接入说明](docs/sandbox_integration.md) |
@@ -119,7 +119,7 @@ python -m pytest -q -p no:cacheprovider
 
 ```bash
 python -m pip install -e '.[tools]'
-python -m examples.swe.tools_smoke
+python -m examples.tasks.swe.tools_smoke
 ```
 
 真实任务需要对应的模型服务、数据、搜索服务或沙箱镜像；PaaS/OpenClaw 还需要平台 SDK。
@@ -139,7 +139,7 @@ LocalSandbox 在宿主机直接执行，只用于可信任务和专门的临时�
 | 奖励与统计 | 一个 episode 有多条 Agent 样本时，仍正确分组和统计 episode |
 | 训练生命周期 | 沿用框架的更新、checkpoint 和推理权重同步 |
 
-先读[通用 RL 框架接入说明](docs/integrate_rl_framework.md)，再看 [Slime 示例](examples/slime/README.md)。
+先读[通用 RL 框架接入说明](docs/integrate_rl_framework.md)，再看 [Slime 示例](examples/rl_frameworks/slime/README.md)。
 示例包含采样桥接、轨迹到 `Sample` 的转换、任务工厂、训练/提交模板，以及针对固定 Slime
 版本的五文件补丁。所有内容都在同一个项目中，安装一次 `harness2rl`，从源码目录加载示例即可。
 
@@ -171,13 +171,17 @@ parallel/passthrough 及 context/memory 组合保留了代码，但不是已认�
 
 ## 代码导航
 
+示例按[协作模式、任务和 RL 框架接入](examples/README.md)分层，三者分别扩展。
+
 ```text
 src/fleetor/             Agent、Harness、runner、后端和轨迹
   env/                   任务适配、coding 工具定义与执行脚本
   sandbox/               仓库准备、生命周期与测试评分
-examples/mock_branch/    不依赖 RL 框架的 CPU 示例
-examples/swe/            真实 coding 工具自测与参考入口
-examples/slime/          Slime 适配、固定版本、补丁和启动模板
+examples/
+  harness/mock_branch/   不依赖 RL 框架的协作演示
+  tasks/deepresearch/    DeepResearch 示例任务数据
+  tasks/swe/             Coding 工具运行示例
+  rl_frameworks/slime/   Slime 适配、固定版本、补丁和启动模板
 scripts/                 DeepResearch 与 SWE 独立评测入口
 configs/                 不含私有部署默认值的示例配置
 docs/                    架构、接入契约、任务与扩展说明

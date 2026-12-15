@@ -48,7 +48,7 @@ def _ensure_sandbox_executor(loop: asyncio.AbstractEventLoop) -> ThreadPoolExecu
     return executor
 
 # The core is installed from harness2rl; this reference module is exposed via
-# examples/slime on PYTHONPATH, including on remote rollout workers.
+# examples/rl_frameworks/slime on PYTHONPATH, including on remote rollout workers.
 _TASK_MODULE = os.environ.get("FLEETOR_TASK_MODULE", "slime_example.tasks.toy")
 task_mod = importlib.import_module(_TASK_MODULE)
 from .sglang_bridge import SGLangGenerateHook

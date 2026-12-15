@@ -36,7 +36,7 @@ From the release checkout, in a separate virtual environment:
 
 ```bash
 python -m pip install -e '.[tools]'
-python -m examples.swe.tools_smoke
+python -m examples.tasks.swe.tools_smoke
 ```
 
 This runs real retained CLIs on a synthetic file in a temporary directory: create,

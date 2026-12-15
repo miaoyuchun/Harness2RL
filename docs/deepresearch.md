@@ -55,8 +55,8 @@ answers and retain a numeric row index to select the same original task.
 
 ## Slime rollout example
 
-Follow [the Slime example setup](../examples/slime/README.md), including adding
-`$HARNESS_ROOT/examples/slime` to worker PYTHONPATH. There is no separate adapter installation.
+Follow [the Slime example setup](../examples/rl_frameworks/slime/README.md), including adding
+`$HARNESS_ROOT/examples/rl_frameworks/slime` to worker PYTHONPATH. There is no separate adapter installation.
 
 Use `FLEETOR_TASK_MODULE=slime_example.tasks.browsecomp` and
 `FLEETOR_HARNESS_TYPE=branch`. Set FLEETOR_BROWSECOMP_TASK_FILE,

@@ -18,7 +18,7 @@ if not SLIME_ROOT:
 from slime.utils.types import Sample
 from slime_example.trajectory_to_sample import trajectory_to_samples
 from slime_example.reward_grouping import post_process_rewards
-from examples.mock_branch.demo import CharacterTokenizer, call
+from examples.harness.mock_branch.demo import CharacterTokenizer, call
 from fleetor.env.toy import ToyLookupEnv
 
 generation = importlib.import_module("slime_example.generate")

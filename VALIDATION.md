@@ -1,6 +1,6 @@
 # Local release validation
 
-Date: 2026-12-15, after the integration-contract fixes and SWE/coding retention.
+Date: 2026-12-15, after the integration-contract fixes, SWE/coding retention and example reorganization.
 This records local checks, not a hosted CI or GPU training result. The changes are described in
 [release scope](docs/release_scope.md).
 
@@ -28,6 +28,24 @@ cases for the integration review. SWE retention adds 18 cases; 149 tests now pas
 without an external tokenizer, with the public SWE extras installed.
 The unchanged Slime patch retains its previous application validation. Core token
 validation now intentionally rejects invalid records and overlong input contexts.
+
+## Example directory reorganization
+
+Examples now live under `examples/harness/`, `examples/tasks/`, and
+`examples/rl_frameworks/`. The complete CPU suite passed again: **149 passed,
+2 skipped**. It includes the relocated Slime launch script and Ray runtime-env
+path checks. Both new module commands also ran successfully:
+
+```bash
+python -m examples.harness.mock_branch.demo
+python -m examples.tasks.swe.tools_smoke
+```
+
+All old example-path references were removed; Markdown targets, Python syntax,
+Shell syntax, and the relocated DeepResearch task-data path were checked.
+Core source and the Slime framework patch remain byte-for-byte unchanged.
+The release's own `.github/workflows/tests.yml` now uses the new paths; no test
+files were moved or new tests registered, and no Slime CI generator is used here.
 
 ## Regression coverage
 
@@ -63,7 +81,7 @@ validation now intentionally rejects invalid records and overlong input contexts
 ## Reproduce
 
 Use a dedicated environment and the installation instructions in README.md.
-Prepare the exact separate Slime checkout using examples/slime/README.md.
+Prepare the exact separate Slime checkout using examples/rl_frameworks/slime/README.md.
 From this release directory:
 
 ```bash
@@ -78,12 +96,12 @@ python -m pytest -c pyproject.toml tests \
 # Without external Slime/tokenizer, the standalone subset remains runnable.
 python -m pytest -q -p no:cacheprovider
 
-python -m examples.mock_branch.demo
+python -m examples.harness.mock_branch.demo
 python -m build
-bash -n examples/slime/train.sh
+bash -n examples/rl_frameworks/slime/train.sh
 
 # With required model/path environment variables set as in the example guide:
-python examples/slime/submit_ray.py --address http://ray-head:8265 --dry-run
+python examples/rl_frameworks/slime/submit_ray.py --address http://ray-head:8265 --dry-run
 ```
 
 Local runtime: Python 3.10.16, torch 2.7.1, transformers 4.55.4, httpx 0.28.1,

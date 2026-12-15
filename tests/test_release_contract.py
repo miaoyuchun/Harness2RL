@@ -1,7 +1,7 @@
 import asyncio
 import torch
 import pytest
-from examples.mock_branch.demo import CharacterTokenizer, ScriptedGenerate, call, run_demo
+from examples.harness.mock_branch.demo import CharacterTokenizer, ScriptedGenerate, call, run_demo
 from fleetor.env.toy import ToyLookupEnv, LOOKUP, FINISH
 from fleetor.harness.single.single_agent_harness import SingleAgentHarness, SingleAgentHarnessConfig
 from fleetor.harness.unified_orchestrator import UnifiedOrchestrator, OrchestratorConfig
@@ -157,7 +157,7 @@ def test_training_script_preserves_task_selection_without_starting_training(tmp_
     env.pop("FLEETOR_TASK_MODULE", None)
     if task_module is not None:
         env["FLEETOR_TASK_MODULE"] = task_module
-    result = subprocess.run(["bash", str(root / "examples/slime/train.sh")], env=env,
+    result = subprocess.run(["bash", str(root / "examples/rl_frameworks/slime/train.sh")], env=env,
                             check=True, capture_output=True, text=True)
     recorded = json.loads(result.stdout)
     assert recorded["task"] == (task_module or "slime_example.tasks.toy")
@@ -187,12 +187,12 @@ def test_ray_submission_carries_task_and_paths_in_actual_runtime_env(tmp_path, m
         assert command[-2:] == ["--actor-num-nodes", "2"]
         return SimpleNamespace(returncode=0)
     monkeypatch.setattr(subprocess, "run", submit)
-    script = runpy.run_path(str(root / "examples/slime/submit_ray.py"))
+    script = runpy.run_path(str(root / "examples/rl_frameworks/slime/submit_ray.py"))
     assert script["main"](["--address", "http://localhost:8265", "--", "--actor-num-nodes", "2"]) == 0
     values = captured["runtime"]["env_vars"]
     assert values["FLEETOR_TASK_MODULE"] == "custom_tasks.research"
     assert values["FLEETOR_JUDGE_API_KEY"] == "test-only-secret"
-    assert str(root / "examples/slime") in values["PYTHONPATH"].split(os.pathsep)
+    assert str(root / "examples/rl_frameworks/slime") in values["PYTHONPATH"].split(os.pathsep)
     assert not captured["path"].exists()
 
 
@@ -206,7 +206,7 @@ def test_ray_submission_dry_run_does_not_contact_cluster_or_print_secrets(tmp_pa
     monkeypatch.setenv("ALGORITHM", "grpo")
     monkeypatch.setenv("FLEETOR_JUDGE_API_KEY", "test-only-secret")
     monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("dry-run submitted a job"))
-    script = runpy.run_path(str(root / "examples/slime/submit_ray.py"))
+    script = runpy.run_path(str(root / "examples/rl_frameworks/slime/submit_ray.py"))
     assert script["main"](["--address", "http://localhost:8265", "--dry-run"]) == 0
     output = capsys.readouterr().out
     assert "FLEETOR_JUDGE_API_KEY" in output and "test-only-secret" not in output

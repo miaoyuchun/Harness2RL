@@ -37,7 +37,7 @@ step, close and tool schemas, with get_reward for scored tasks.
 
 The core contains no Slime imports. The distribution is named `harness2rl`, and
 its implementation uses the existing `fleetor` Python namespace.
-[Slime](../examples/slime/README.md) is one source example of the framework-side adapter.
+[Slime](../examples/rl_frameworks/slime/README.md) is one source example of the framework-side adapter.
 
 ## Public asynchronous runner
 

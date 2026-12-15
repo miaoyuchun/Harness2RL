@@ -1,6 +1,6 @@
 # Example: connect Slime to Harness2RL
 
-This directory demonstrates the [generic RL integration contract](../../docs/integrate_rl_framework.md).
+This directory demonstrates the [generic RL integration contract](../../../docs/integrate_rl_framework.md).
 It is source code in the single Harness2RL project, not a separate distribution.
 The module name `slime_example` identifies example code, not a package to install.
 
@@ -18,9 +18,9 @@ Do not apply the release patch to an active experiment checkout.
 export HARNESS_ROOT=/path/to/harness2rl-release
 export SLIME_ROOT=/path/to/new/slime-checkout
 git clone https://github.com/THUDM/slime.git "$SLIME_ROOT"
-git -C "$SLIME_ROOT" checkout "$(cat "$HARNESS_ROOT/examples/slime/SLIME_COMMIT")"
-git -C "$SLIME_ROOT" apply --check "$HARNESS_ROOT/examples/slime/patches/0001-multi-agent-contract.patch"
-git -C "$SLIME_ROOT" apply "$HARNESS_ROOT/examples/slime/patches/0001-multi-agent-contract.patch"
+git -C "$SLIME_ROOT" checkout "$(cat "$HARNESS_ROOT/examples/rl_frameworks/slime/SLIME_COMMIT")"
+git -C "$SLIME_ROOT" apply --check "$HARNESS_ROOT/examples/rl_frameworks/slime/patches/0001-multi-agent-contract.patch"
+git -C "$SLIME_ROOT" apply "$HARNESS_ROOT/examples/rl_frameworks/slime/patches/0001-multi-agent-contract.patch"
 ```
 
 Provision Slime's documented training environment for the pinned revision, including
@@ -28,7 +28,7 @@ compatible Megatron, SGLang, CUDA and checkpoint conversion. In that environment
 
 ```bash
 python -m pip install -e "$HARNESS_ROOT[token,deepresearch]"
-export PYTHONPATH="$HARNESS_ROOT/examples/slime:$SLIME_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$HARNESS_ROOT/examples/rl_frameworks/slime:$SLIME_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 Install `harness2rl` once in each worker environment. The wheel contains the core;
@@ -80,7 +80,7 @@ proxy, cluster and experiment-specific modifications were not carried over.
 
 ```bash
 cd "$HARNESS_ROOT"
-SLIME_ROOT="$SLIME_ROOT" PYTHONPATH="$HARNESS_ROOT/src:$HARNESS_ROOT/examples/slime:$HARNESS_ROOT" \
+SLIME_ROOT="$SLIME_ROOT" PYTHONPATH="$HARNESS_ROOT/src:$HARNESS_ROOT/examples/rl_frameworks/slime:$HARNESS_ROOT" \
   python -m pytest tests/test_slime_contract.py tests/test_slime_lifecycle.py -q
 ```
 
@@ -95,7 +95,7 @@ Start an SGLang router/engine using Slime in your own test allocation. Then:
 
 ```bash
 export FLEETOR_TASK_MODULE=slime_example.tasks.toy
-python "$HARNESS_ROOT/examples/slime/rollout_smoke.py" \
+python "$HARNESS_ROOT/examples/rl_frameworks/slime/rollout_smoke.py" \
   --model /path/to/Qwen3-model --router-ip 127.0.0.1 --router-port 30000
 ```
 
@@ -105,7 +105,7 @@ are not deterministic and may not solve the toy task.
 
 ## Training example
 
-`examples/slime/train.sh` is an opt-in two-rollout training template. Set
+`examples/rl_frameworks/slime/train.sh` is an opt-in two-rollout training template. Set
 SLIME_ROOT, HF_CHECKPOINT, MODEL_ARGS_FILE and ACTOR_CHECKPOINT explicitly. For
 example MODEL_ARGS_FILE can be `$SLIME_ROOT/scripts/models/qwen3-0.6B.sh` only when
 both model/checkpoint paths actually match Qwen3-0.6B.
@@ -114,7 +114,7 @@ both model/checkpoint paths actually match Qwen3-0.6B.
 export MODEL_ARGS_FILE="$SLIME_ROOT/scripts/models/qwen3-0.6B.sh"
 export HF_CHECKPOINT=/path/to/Qwen3-0.6B
 export ACTOR_CHECKPOINT=/path/to/converted-Qwen3-0.6B
-bash "$HARNESS_ROOT/examples/slime/train.sh" \
+bash "$HARNESS_ROOT/examples/rl_frameworks/slime/train.sh" \
   --actor-num-nodes 1 --actor-num-gpus-per-node 1 \
   --rollout-num-gpus 1 --rollout-num-gpus-per-engine 1
 ```
@@ -144,13 +144,13 @@ After exporting the variables from the training example above:
 
 ```bash
 # Check the command/settings locally; no cluster connection or training occurs.
-python "$HARNESS_ROOT/examples/slime/submit_ray.py" \
+python "$HARNESS_ROOT/examples/rl_frameworks/slime/submit_ray.py" \
   --address http://ray-head:8265 --dry-run -- \
   --actor-num-nodes 1 --actor-num-gpus-per-node 1 \
   --rollout-num-gpus 1 --rollout-num-gpus-per-engine 1
 
 # Submit the same two-rollout example to your allocated test cluster.
-python "$HARNESS_ROOT/examples/slime/submit_ray.py" \
+python "$HARNESS_ROOT/examples/rl_frameworks/slime/submit_ray.py" \
   --address http://ray-head:8265 -- \
   --actor-num-nodes 1 --actor-num-gpus-per-node 1 \
   --rollout-num-gpus 1 --rollout-num-gpus-per-engine 1
@@ -176,13 +176,13 @@ Execution errors become removed zero-loss placeholders. GRPO excludes removed
 episodes from reward mean/std; a valid wrong answer with zero reward remains in
 the group. Placeholders still occupy batch slots, and attempted-episode pass-rate
 still counts them as failures. The example does not silently resample tasks or
-change the trainer's global batch denominator. See [the full contract](../../docs/trajectory_contract.md).
+change the trainer's global batch denominator. See [the full contract](../../../docs/trajectory_contract.md).
 
 ## Connect your task
 
 Set FLEETOR_TASK_MODULE to your task factory; train.sh uses toy only when it is
 unset. Supply task-specific prompts via `--prompt-data /path/to/prompts.jsonl`,
 which overrides the bundled toy prompt file. The DeepResearch factory is
-`slime_example.tasks.browsecomp`; see [DeepResearch](../../docs/deepresearch.md). Search/Judge and
+`slime_example.tasks.browsecomp`; see [DeepResearch](../../../docs/deepresearch.md). Search/Judge and
 model APIs are separate services. Runtime URLs and credentials belong in your
 local configuration, never in the distributed example files.

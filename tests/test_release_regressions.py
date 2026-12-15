@@ -6,7 +6,7 @@ import httpx
 import pytest
 import torch
 
-from examples.mock_branch.demo import CharacterTokenizer, ScriptedGenerate
+from examples.harness.mock_branch.demo import CharacterTokenizer, ScriptedGenerate
 from fleetor.env.toy import ToyLookupEnv
 from fleetor.env.deep_research.ares_deepsearch_env import (
     FleetorDeepSearchEnvConfig, FleetorDeepSearchEnvWrapper, SyncSearchClient,

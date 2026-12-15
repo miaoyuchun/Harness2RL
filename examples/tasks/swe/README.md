@@ -1,9 +1,9 @@
 # SWE reference examples
 
-- CPU tool example: `python -m examples.swe.tools_smoke`
+- CPU tool example: `python -m examples.tasks.swe.tools_smoke`
 - Real PaaS evaluation: `python -m scripts.eval_swe --config configs/swe.example.yaml --num-tasks 1`
-- [Preserved capabilities, dependencies, data and configuration](../../docs/swe.md)
-- [How to add another sandbox](../../docs/sandbox_integration.md)
+- [Preserved capabilities, dependencies, data and configuration](../../../docs/swe.md)
+- [How to add another sandbox](../../../docs/sandbox_integration.md)
 
 The local example operates only on a synthetic temporary file. PaaS evaluation
 requires your SDK, credentials, task JSONL, images and model endpoint. No real task
