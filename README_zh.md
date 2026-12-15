@@ -2,17 +2,19 @@
 
 **A Plug-and-Play Multi-Agent Harness Framework for RL**
 
-[English](README.md) · [架构](docs/architecture.md) · [RL 框架接入](docs/integrate_rl_framework.md) · [Slime 示例](examples/rl_frameworks/slime/README.md)
+[English](README.md) · [独立评估](docs/evaluation.md) · [架构](docs/architecture.md) · [RL 框架接入](docs/integrate_rl_framework.md) · [Slime 示例](examples/rl_frameworks/slime/README.md)
 
 **先设计和评估多智能体协作，再将同一套 Harness 执行逻辑接入 RL 训练。**
 
 Harness2RL 面向需要反复调整任务分解、Agent 调度和工具交互，并进一步训练这些 Agent 的场景。
 你定义协作方式，Harness 负责执行；通过采样桥接与轨迹转换，把执行逻辑接入训练框架。
 
-框架围绕两项能力构建：
+框架围绕三项能力构建：
 
 - **自定义多智能体协作。** Harness 管理 Agent 派生、调度、结果回传与终止；每个 Agent
   维护独立的上下文和轨迹。
+- **独立评估 Harness。** 通过 vLLM 服务或模型 API 运行单 Agent / 多 Agent 工作流，
+  完成工具执行、任务评分和轨迹保存，无需接入 RL 框架。
 - **从实际执行中构造训练轨迹。** Token 后端保留原始生成 IDs、采样 logprob、可训练位置、
   角色权重及独立样本边界。
 
@@ -40,7 +42,7 @@ flowchart LR
     A <--> R
 ```
 
-评估时可以调用模型 API；训练时注入连接到框架推理引擎的采样函数。
+评估时可以使用模型 API 或 vLLM completions 服务；训练时注入连接到框架推理引擎的采样函数。
 Harness 复用协作逻辑，RL 框架继续负责模型服务、batch、优化器、checkpoint 和权重同步。
 接口与具体职责见[架构说明](docs/architecture.md)。
 
@@ -126,6 +128,30 @@ python -m examples.tasks.swe.tools_smoke
 LocalSandbox 在宿主机直接执行，只用于可信任务和专门的临时工作目录。
 代码已保留与真实部署已验证是不同状态，各任务说明中列出了边界。
 
+## 独立评估 Harness
+
+Fleetor 自身支持 **API 模式**（`chat_api`）和 **vLLM 模式**（`vllm_api`），
+可以直接评估 single / branch 等 Harness。模型调用、Agent 调度、工具执行、任务评分和
+轨迹保存构成完整评估流程，不需要启动 Slime。
+
+| 任务 | API 配置 | vLLM 配置 | 执行入口 |
+|---|---|---|---|
+| DeepResearch | [API YAML](configs/deepresearch.example.yaml) | [vLLM YAML](configs/deepresearch.vllm.example.yaml) | `scripts/eval_deepresearch.py` |
+| SWE/coding | [API YAML](configs/swe.example.yaml) | [vLLM YAML](configs/swe.vllm.example.yaml) | `scripts/eval_swe.py` |
+
+配置好模型服务、搜索/Judge 服务和任务数据后，例如：
+
+```bash
+python -m pip install -e '.[api,token,deepresearch]'
+python scripts/eval_deepresearch.py --config configs/deepresearch.vllm.example.yaml \
+  --harness branch --max-tasks 1 --concurrency 1 --save-trajectories \
+  --output outputs/deepresearch-vllm.json
+```
+
+`--harness single` 切换单 Agent。这里的 vLLM 模式连接已启动的模型服务，
+Fleetor 不负责加载模型权重。完整的服务启动、tokenizer、模型名、并发、评分、轨迹保存
+和评估续跑说明见[独立评估指南](docs/evaluation.md)。
+
 ## 接入 RL 框架
 
 优先复用框架现有 rollout hook，按以下边界适配：
@@ -159,7 +185,7 @@ LocalSandbox 在宿主机直接执行，只用于可信任务和专门的临时�
 
 ## 验证与当前边界
 
-最近记录的本地完整验证为 **149 项 CPU 测试通过，2 项依赖 tokenizer 的测试跳过**，使用了
+最近记录的本地完整验证为 **162 项 CPU 测试通过，2 项依赖 tokenizer 的测试跳过**，使用了
 公开 SWE 依赖和固定版本的已打补丁 Slime。未配置 Slime 时 **107 项通过、4 项跳过**；
 安装后的 wheel 另通过了全部 18 项 SWE 检查。复现步骤和范围见 [VALIDATION.md](VALIDATION.md)。
 

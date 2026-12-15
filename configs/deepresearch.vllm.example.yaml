@@ -1,0 +1,36 @@
+experiment:
+  name: deepresearch-vllm-example
+task:
+  instance_id: "0"
+  max_steps: 100
+model:
+  name: Qwen3-8B
+  api_base: http://127.0.0.1:8000/v1
+  api_key: EMPTY
+  tokenizer_path: Qwen/Qwen3-8B  # Must match the model served by vLLM
+  max_tokens: 8192
+  max_seq_len: 16384
+  temperature: 1.0
+harness:
+  type: branch
+  workflow: search_branch
+  backend_type: vllm_api
+  tool_call_format: native
+  orchestrator_only_plan: true
+  max_main_turn: null
+  branch_max_turn: null
+  main_orchestrator_steps: 20
+  subagent_orchestrator_steps: 30
+  train_sub_agent: true
+  train_agent_type: all
+  sub_agent_loss_weight: 1.0
+  max_subagent: 4
+  max_session: 4
+environment:
+  sandbox:
+    type: deep_research
+    task_file: examples/tasks/deepresearch/tasks.jsonl
+    service_url: http://127.0.0.1:8010
+    judge_api_base: http://127.0.0.1:30001/v1
+    judge_api_key: ""
+    judge_model: local-judge

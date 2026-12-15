@@ -1,6 +1,6 @@
 # Local release validation
 
-Date: 2026-12-15, after the integration-contract fixes, SWE/coding retention and example reorganization.
+Date: 2026-12-15, after the integration-contract fixes, SWE/coding retention, example reorganization and standalone evaluation updates.
 This records local checks, not a hosted CI or GPU training result. The changes are described in
 [release scope](docs/release_scope.md).
 
@@ -8,8 +8,8 @@ This records local checks, not a hosted CI or GPU training result. The changes a
 
 | Check | Result | Scope |
 |---|---|---|
-| Complete CPU suite | **149 passed, 2 skipped** | Exact patched temporary Slime source; tokenizer-dependent cases skipped because no model directory was supplied in this round |
-| Standalone default test entry | **107 passed, 4 skipped** | No SLIME_ROOT or extra PYTHONPATH; skips are the two external-Slime modules and two tokenizer cases |
+| Complete CPU suite | **162 passed, 2 skipped** | Exact patched temporary Slime source; tokenizer-dependent cases skipped because no model directory was supplied in this round |
+| Earlier standalone default test entry | **107 passed, 4 skipped** | No SLIME_ROOT or extra PYTHONPATH; skips are the two external-Slime modules and two tokenizer cases |
 | Installed SWE package checks | **18 passed + tool smoke passed** | Fresh wheel target; module-origin assertion; real packaged CLI resources and source-only examples |
 | Prior installed-package checks | **52 passed** | Installed core wheel plus source-only Slime example; origin assertions prevent borrowing the release src tree |
 | Direct test-file invocation | **22 + 30 passed** | Both modified test files also run via python tests/file.py |
@@ -29,6 +29,35 @@ without an external tokenizer, with the public SWE extras installed.
 The unchanged Slime patch retains its previous application validation. Core token
 validation now intentionally rejects invalid records and overlong input contexts.
 
+## Standalone API / vLLM evaluation update
+
+The complete suite passed **162 tests with 2 tokenizer-dependent cases skipped**.
+The 13 new evaluation cases use deterministic loopback HTTP services, the real
+OpenAI/LiteLLM client request paths, and a fixture tokenizer. They cover:
+
+- Chat API and vLLM completions through the DeepResearch CLI, each with single and
+  branch Harnesses and both sequential/thread-pool task dispatch.
+- Search → return/finish → exact-match reward, main/sub message export, and resume
+  without additional model requests.
+- Missing-tokenizer errors before environment acquisition; native tool parsing in
+  SWE single/branch/parallel builders; SWE preflight using the completions endpoint.
+
+Manual commands from the repository root:
+
+```bash
+python -m pip install -e '.[dev,api,token,deepresearch,swe]'
+python -m pytest tests/test_evaluation.py -q -p no:cacheprovider
+# Set SLIME_ROOT to the separately prepared pinned/patched checkout for the full suite.
+python -m pytest -q -p no:cacheprovider
+```
+
+The run used the same temporary Python 3.10 environment described below. It had
+one existing requests dependency warning and four LiteLLM/Pydantic fixture response
+serialization warnings; there were no test failures. It did not use a real GPU
+model, a downloaded Qwen tokenizer or private SWE services. The automatic GitHub
+Actions workflow was deleted; all tests remain available for manual use.
+Core `src/fleetor/` and the Slime example/patch were unchanged in this update.
+
 ## Example directory reorganization
 
 Examples now live under `examples/harness/`, `examples/tasks/`, and
@@ -44,8 +73,8 @@ python -m examples.tasks.swe.tools_smoke
 All old example-path references were removed; Markdown targets, Python syntax,
 Shell syntax, and the relocated DeepResearch task-data path were checked.
 Core source and the Slime framework patch remain byte-for-byte unchanged.
-The release's own `.github/workflows/tests.yml` now uses the new paths; no test
-files were moved or new tests registered, and no Slime CI generator is used here.
+The example paths used by the local tests were updated as part of that move.
+The previously included GitHub Actions workflow has since been removed; tests are run manually.
 
 ## Regression coverage
 
@@ -109,9 +138,9 @@ pandas 2.3.2, pyarrow 21.0.0 and pytest 9.2.0. Validation used a temporary virtu
 environment with existing system packages available. Installation checks used
 `--no-deps` into fresh temporary targets and asserted core and example module origins. They do not
 certify a clean CUDA deployment or every allowed dependency-version combination.
-The Python 3.10/3.12 hosted CI matrix has not been executed here. The integration-contract cases were added to existing test files; SWE retention
-adds tests/test_swe_reference.py. Both are collected by this release CI. This
-standalone release has no Slime workflow generator or fixed Slime CI matrix.
+These results do not certify a Python 3.12 environment. The integration-contract
+cases and tests/test_swe_reference.py are collected by local pytest. The GitHub
+Actions workflow has been removed; this release does not require hosted CI.
 
 ## SWE/coding retention checks
 
@@ -136,8 +165,8 @@ standalone release has no Slime workflow generator or fixed Slime CI matrix.
 - Real Docker/PaaS/OpenClaw containers, private SDKs, task data/images, external LLMs
   and SWE RL updates were not exercised. The original unimplemented OpenClawAdapter
   now fails explicitly; the implemented sandbox and queue-backed wrapper are retained.
-- This release adds one new CPU test file to its own CI collection and runs the tool
-  example in CI. It does not alter the original Fleetor/Slime repositories or CI.
+- SWE checks and the tool example run locally on demand. They do not alter the
+  original Fleetor/Slime repositories or CI.
 
 ## Remaining validation and unsupported behavior
 

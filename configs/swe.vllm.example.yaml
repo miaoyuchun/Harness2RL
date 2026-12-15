@@ -1,0 +1,36 @@
+experiment:
+  name: swe-vllm-example
+task:
+  instance_id: ""  # CLI selects IDs from --tasks or the JSONL
+  dataset: princeton-nlp/SWE-bench_Verified
+  max_steps: 100
+  max_steps_soft: 40
+  prompt_variant: fn_calling
+model:
+  name: Qwen3-8B
+  api_base: http://127.0.0.1:8000/v1
+  api_key: EMPTY
+  tokenizer_path: Qwen/Qwen3-8B  # Must match the model served by vLLM
+  max_tokens: 8192
+  max_seq_len: 32768
+  temperature: 0.7
+harness:
+  type: branch
+  workflow: code_branch
+  backend_type: vllm_api
+  tool_call_format: native
+  orchestrator_only_plan: true
+  train_sub_agent: true
+  train_agent_type: all
+  max_subagent: 4
+environment:
+  sandbox:
+    type: paas
+    testbed_root: ./testbeds
+    data_path: ""           # SWEBENCH_DATA_PATH
+    application_token: ""   # SANDBOX_PAAS_APPLICATION_TOKEN
+    cluster_id: ""          # SANDBOX_PAAS_CLUSTER_ID
+    job_id: ""              # optional SANDBOX_PAAS_JOB_ID
+    max_alive_time: 7200
+trajectory:
+  storage_path: ./outputs/swe-vllm-example

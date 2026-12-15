@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from fleetor.config import load_config, ExperimentConfig, build_context_config, build_memory_config
 from fleetor.harness.branch.branch_config import BranchHarnessConfig
 from fleetor.harness.branch.branch_harness import BranchHarness
+from fleetor.harness.common.backend import create_backend
 from fleetor.harness.single.single_agent_harness import SingleAgentHarness, SingleAgentHarnessConfig
 from fleetor.harness.unified_orchestrator import OrchestratorConfig, UnifiedOrchestrator
 
@@ -40,9 +41,16 @@ def build_harness(config: ExperimentConfig, harness_type: str = "branch"):
             backend_type=getattr(config.harness, "backend_type", "chat_api"),
             model=getattr(config.model, "name", ""),
             base_url=getattr(config.model, "api_base", ""),
+            tool_call_format=config.harness.tool_call_format,
             context=build_context_config(config.harness),
             memory=build_memory_config(config.harness),
         ))
+    backend = None
+    if config.harness.backend_type == "vllm_api":
+        backend = create_backend(
+            "vllm_api", model=config.model.name, base_url=config.model.api_base,
+            tool_call_format=config.harness.tool_call_format,
+        )
     return BranchHarness(BranchHarnessConfig(
         workflow=config.harness.workflow,
         max_turn=None,  # Main-agent LLM-turn limit disabled.
@@ -66,7 +74,7 @@ def build_harness(config: ExperimentConfig, harness_type: str = "branch"):
         base_url=getattr(config.model, "api_base", ""),
         context=build_context_config(config.harness),
         memory=build_memory_config(config.harness),
-    ))
+    ), backend=backend)
 
 
 def build_env(config: ExperimentConfig, harness_type: str = "branch"):
@@ -129,12 +137,14 @@ def _save_trajectory(traj_dir: str, task_idx: int, trajectory: dict) -> str:
 
 
 def run_single_task(config: ExperimentConfig, task_idx: int, traj_dir: str | None = None,
-                    harness_type: str = "branch") -> dict:
+                    harness_type: str = "branch", tokenizer=None) -> dict:
     """Run one task and return result dict.
 
     When ``traj_dir`` is set, the full message-level trajectory is written to
     ``<traj_dir>/traj_<task_idx>.json`` and its path is recorded in the result.
     """
+    if config.harness.backend_type in ("vllm_tensor", "vllm_api") and tokenizer is None:
+        raise ValueError(f"backend_type={config.harness.backend_type} requires a tokenizer")
     harness = build_harness(config, harness_type=harness_type)
     env = build_env(config, harness_type=harness_type)
 
@@ -163,7 +173,7 @@ def run_single_task(config: ExperimentConfig, task_idx: int, traj_dir: str | Non
         harness=harness,
         env=env,
         config=orch_config,
-        tokenizer=None,  # chat_api mode
+        tokenizer=tokenizer,
     )
 
     start_time = time.time()
@@ -261,7 +271,7 @@ def main():
         help="Override config.model.api_base for the evaluated policy model only.",
     )
     parser.add_argument("--max-tasks", type=int, default=None, help="Max tasks to run (default: all)")
-    parser.add_argument("--concurrency", type=int, default=20, help="Number of tasks to run in parallel (default: 1 = sequential)")
+    parser.add_argument("--concurrency", type=int, default=20, help="Number of tasks to run in parallel (default: 20; use 1 for sequential)")
     parser.add_argument("--resume", action="store_true", help="Resume from a previous run: skip tasks already recorded in the partial file")
     parser.add_argument("--output", default=None, help="Output JSON file")
     parser.add_argument(
@@ -298,6 +308,14 @@ def main():
     harness_type = args.harness or (
         "single" if config.harness.type == "single" else "branch"
     )
+
+    # Load once before starting workers; chat_api needs no local tokenizer.
+    tokenizer = None
+    if config.harness.backend_type in ("vllm_tensor", "vllm_api"):
+        if not config.model.tokenizer_path:
+            parser.error(f"backend_type={config.harness.backend_type} requires model.tokenizer_path")
+        from transformers import AutoTokenizer
+        tokenizer = AutoTokenizer.from_pretrained(config.model.tokenizer_path, trust_remote_code=False)
 
     # Apply optional context-strategy overrides onto the flat HarnessConfig fields
     # that build_context_config(...) reads. Done before any task runs so every
@@ -383,7 +401,8 @@ def main():
             logger.info(f"TASK {task_idx + 1}/{max_tasks} ({n}/{len(todo)} this run)")
             logger.info(f"{'='*40}")
 
-            result = run_single_task(config, task_idx, traj_dir, harness_type=harness_type)
+            result = run_single_task(config, task_idx, traj_dir, harness_type=harness_type,
+                                     tokenizer=tokenizer)
             results[task_idx] = result
             _append_partial(partial_path, result, write_lock)
 
@@ -400,7 +419,7 @@ def main():
         with ThreadPoolExecutor(max_workers=args.concurrency) as executor:
             future_to_idx = {
                 executor.submit(run_single_task, config, task_idx, traj_dir,
-                                harness_type=harness_type): task_idx
+                                harness_type=harness_type, tokenizer=tokenizer): task_idx
                 for task_idx in todo
             }
             for future in as_completed(future_to_idx):

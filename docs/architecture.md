@@ -1,7 +1,10 @@
 # Architecture
 
-Harness2RL is the execution layer between an RL framework's rollout request and
-its training data. The framework retains ownership of model serving and learning.
+Harness2RL executes Agent collaboration for standalone evaluation and RL rollouts.
+For [evaluation](evaluation.md), the runner calls a Chat API or vLLM completions
+server and records task scores and messages. For RL, a framework adapter supplies
+native sampling and converts the resulting trajectories into training data. The
+framework retains ownership of model serving and learning.
 
 ```mermaid
 flowchart TD

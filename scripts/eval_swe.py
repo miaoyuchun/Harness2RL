@@ -1,22 +1,22 @@
 """SWE-bench batch evaluation script.
 
 Runs the branch harness (code_branch workflow) on multiple SWE-bench tasks
-using ChatAPI backend. Saves per-task trajectories for inspection.
+using Chat API or vLLM completions. Saves per-task trajectories for inspection.
 
 Usage:
     # Run first 3 tasks:
-    uv run python scripts/eval_swe.py \
-        --config configs/branch_swe_chatapi_batch.yaml \
+    python scripts/eval_swe.py \
+        --config configs/swe.example.yaml \
         --num-tasks 3
 
     # Run specific tasks by instance_id:
-    uv run python scripts/eval_swe.py \
-        --config configs/branch_swe_chatapi_batch.yaml \
+    python scripts/eval_swe.py \
+        --config configs/swe.example.yaml \
         --tasks django__django-11206 django__django-11728
 
     # Skip preflight checks:
-    uv run python scripts/eval_swe.py \
-        --config configs/branch_swe_chatapi_batch.yaml \
+    python scripts/eval_swe.py \
+        --config configs/swe.example.yaml \
         --num-tasks 2 --skip-preflight
 """
 
@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from fleetor.config import load_config, ExperimentConfig, build_context_config, build_memory_config
 from fleetor.harness.branch.branch_config import BranchHarnessConfig
 from fleetor.harness.branch.branch_harness import BranchHarness
+from fleetor.harness.common.backend import create_backend
 from fleetor.harness.single.single_agent_harness import SingleAgentHarness, SingleAgentHarnessConfig
 from fleetor.harness.parallel.parallel_harness import ParallelHarness, ParallelHarnessConfig
 from fleetor.harness.unified_orchestrator import OrchestratorConfig, UnifiedOrchestrator
@@ -111,6 +112,12 @@ def build_harness(config: ExperimentConfig, harness_type: str = "branch"):
             context=build_context_config(config.harness),
         ))
 
+    backend = None
+    if config.harness.backend_type == "vllm_api":
+        backend = create_backend(
+            "vllm_api", model=config.model.name, base_url=config.model.api_base,
+            tool_call_format=config.harness.tool_call_format,
+        )
     return BranchHarness(BranchHarnessConfig(
         workflow=config.harness.workflow,
         max_main_turn=config.harness.max_main_turn,
@@ -130,7 +137,7 @@ def build_harness(config: ExperimentConfig, harness_type: str = "branch"):
         base_url=getattr(config.model, "api_base", ""),
         context=build_context_config(config.harness),
         memory=build_memory_config(config.harness),
-    ))
+    ), backend=backend)
 
 
 def build_env(config: ExperimentConfig, instance_id: str, harness_type: str = "branch") -> PaasSandboxAdapter:
@@ -201,6 +208,17 @@ def run_single_task(
     logger.info(f"TASK: {instance_id} | harness={harness_type}")
     logger.info(f"{'='*70}")
 
+    # The vllm_tensor / vllm_api backends render the chat template and decode/
+    # encode token ids client-side, so they need a real HF tokenizer (loaded ONCE
+    # in main() and passed in, to avoid a per-thread transformers import race).
+    # chat_api (native function-calling) does not need one.
+    backend_type = getattr(config.harness, "backend_type", "chat_api")
+    if backend_type in ("vllm_tensor", "vllm_api") and tokenizer is None:
+        raise ValueError(
+            f"backend_type={backend_type} requires a tokenizer (load it in main() "
+            f"and pass it to run_single_task)"
+        )
+
     harness = build_harness(config, harness_type=harness_type)
     env = build_env(config, instance_id, harness_type=harness_type)
 
@@ -217,17 +235,6 @@ def run_single_task(
         context_window=getattr(config.model, "max_seq_len", 0),
         enable_parallel=enable_parallel,
     )
-
-    # The vllm_tensor / vllm_api backends render the chat template and decode/
-    # encode token ids client-side, so they need a real HF tokenizer (loaded ONCE
-    # in main() and passed in, to avoid a per-thread transformers import race).
-    # chat_api (native function-calling) does not need one.
-    backend_type = getattr(config.harness, "backend_type", "chat_api")
-    if backend_type in ("vllm_tensor", "vllm_api") and tokenizer is None:
-        raise ValueError(
-            f"backend_type={backend_type} requires a tokenizer (load it in main() "
-            f"and pass it to run_single_task)"
-        )
 
     orchestrator = UnifiedOrchestrator(
         harness=harness,
@@ -324,18 +331,24 @@ def preflight_check(config: ExperimentConfig) -> bool:
     # 1. LLM API
     logger.info(f"\n[1/2] LLM API: {config.model.api_base}")
     try:
-        import litellm
-        completion_kwargs = dict(
-            model=config.model.name,
-            messages=[{"role": "user", "content": "Say OK."}],
-            max_tokens=10,
-            api_base=config.model.api_base,
-            api_key=config.model.api_key,
-        )
+        completion_kwargs = dict(model=config.model.name, max_tokens=10)
         if config.model.temperature is not None:
             completion_kwargs["temperature"] = config.model.temperature
-        response = litellm.completion(**completion_kwargs)
-        content = response.choices[0].message.content or ""
+        if config.harness.backend_type in ("vllm_api", "vllm_tensor"):
+            from openai import OpenAI
+            with OpenAI(base_url=config.model.api_base,
+                        api_key=config.model.api_key or "EMPTY",
+                        timeout=config.model.request_timeout) as client:
+                response = client.completions.create(prompt="Say OK.", **completion_kwargs)
+            content = response.choices[0].text or ""
+        else:
+            import litellm
+            response = litellm.completion(
+                messages=[{"role": "user", "content": "Say OK."}],
+                api_base=config.model.api_base, api_key=config.model.api_key,
+                timeout=config.model.request_timeout, **completion_kwargs,
+            )
+            content = response.choices[0].message.content or ""
         logger.info(f"  [PASS] LLM API OK: {content[:30]}")
     except Exception as e:
         logger.error(f"  [FAIL] LLM API: {e}")
@@ -369,7 +382,7 @@ def preflight_check(config: ExperimentConfig) -> bool:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SWE-bench batch evaluation with ChatAPI")
+    parser = argparse.ArgumentParser(description="SWE-bench batch evaluation with Chat API or vLLM completions")
     parser.add_argument("--config", required=True, help="Path to YAML config")
     parser.add_argument("--num-tasks", type=int, default=3, help="Number of tasks to run")
     parser.add_argument("--start-idx", type=int, default=0, help="Start index in task file")

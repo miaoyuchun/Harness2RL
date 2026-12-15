@@ -10,7 +10,7 @@ working-tree files; local source-integrity verification is recorded in VALIDATIO
 
 Core Agent/Harness/backend/trajectory/context/memory code; portable DeepResearch
 HTTP adapter and evaluation entrypoint; local tool fixture; Slime adapter and a
-five-file patch against the exact recorded base; focused CPU tests and a new CI.
+five-file patch against the exact recorded base; focused CPU tests run manually.
 SWE coding tools, Local/Docker/PaaS/OpenClaw backend source, compatible SWE/
 OpenClaw wrappers, test grading and standalone SWE evaluation are retained; see
 [SWE scope and limitations](swe.md).
@@ -84,15 +84,14 @@ patches. No adapter behavior or RL algorithm was changed by the reorganization.
 - Exclude removed episodes from GRPO mean/std; retain valid zero-reward answers.
   Keep framework batch slots and attempted-episode pass-rate semantics explicit.
 - Add source-only Ray submission with actual runtime_env propagation and a dry-run.
-- Add regression cases to the existing release CPU test files, which are already
-  collected by .github/workflows/tests.yml. This project has no Slime workflow generator.
+- Add regression cases to the release CPU tests, collected by local pytest.
 
 ## Remaining publication decisions / validation
 
 Third-party provenance review before public distribution; full multi-turn Qwen token conformance
 (two initial-context alignment checks passed);
 real SGLang sampling; GPU PPO/GRPO update and weight-sync verification; distributed
-CP/DP collective regression; hosted CI execution. CPU success does not establish
+CP/DP collective regression. CPU success does not establish
 these claims. No production experiment was restarted for release validation.
 
 ## Example organization
@@ -100,5 +99,15 @@ these claims. No production experiment was restarted for release validation.
 Examples are grouped under `examples/harness/`, `examples/tasks/`, and
 `examples/rl_frameworks/`. Slime is a framework-side integration example;
 DeepResearch and SWE are task examples. Import paths, launch-script root discovery,
-CI commands and documentation follow this layout. Core execution and RL algorithms
+Local validation commands and documentation follow this layout. Core execution and RL algorithms
 are unchanged.
+
+## Standalone evaluation and manual checks
+
+The automatic GitHub Actions workflow was removed at the maintainer's request.
+Tests and their manual commands remain. Standalone Chat API and vLLM evaluation
+are now documented as primary capabilities, with separate complete example YAMLs
+for DeepResearch and SWE. DeepResearch loads and forwards its tokenizer for vLLM;
+both branch evaluation builders honor the selected vLLM tool-call format. SWE
+preflight probes the selected completions/chat endpoint. No original training
+code, core Harness implementation or Slime adapter was changed in this update.

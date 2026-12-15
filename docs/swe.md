@@ -1,5 +1,7 @@
 # SWE/coding tools and sandbox references
 
+For both Chat API and vLLM evaluation, see the [standalone evaluation guide](evaluation.md).
+
 The release retains the original SWE/coding implementations so a new sandbox can
 reuse their tools, task setup, execution, and grading. They belong to the single
 `harness2rl` package (`fleetor` Python namespace) and do not import Slime.

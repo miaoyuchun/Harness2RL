@@ -1,5 +1,7 @@
 # DeepResearch environment
 
+For both Chat API and vLLM evaluation, see the [standalone evaluation guide](evaluation.md).
+
 The portable environment uses HTTP search/open-page services and an optional
 OpenAI-compatible Judge. No internal sandbox SDK is included. The server
 implementation and benchmark data are not bundled.

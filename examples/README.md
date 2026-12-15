@@ -31,3 +31,6 @@ framework adapters when their environment and trajectory contracts are satisfied
 Start with [the collaboration demo](harness/mock_branch/demo.py),
 [DeepResearch](../docs/deepresearch.md), [SWE tools](tasks/swe/README.md), or
 [the Slime integration](rl_frameworks/slime/README.md).
+
+For real-model Harness evaluation using Chat API or vLLM, use the standalone
+[scripts and configuration examples](../docs/evaluation.md). These require no RL framework.

@@ -2,18 +2,21 @@
 
 **A Plug-and-Play Multi-Agent Harness Framework for RL**
 
-[简体中文](README_zh.md) · [Architecture](docs/architecture.md) · [RL integration](docs/integrate_rl_framework.md) · [Slime example](examples/rl_frameworks/slime/README.md)
+[简体中文](README_zh.md) · [Evaluation](docs/evaluation.md) · [Architecture](docs/architecture.md) · [RL integration](docs/integrate_rl_framework.md) · [Slime example](examples/rl_frameworks/slime/README.md)
 
 Harness2RL lets you design and evaluate a multi-agent workflow, then reuse its
 execution logic in RL training. Define how agents split tasks, interact with tools,
 and return results; connect that Harness to your training framework through
 sampling and trajectory adapters.
 
-The framework brings together two capabilities:
+The framework brings together three capabilities:
 
 - **Custom multi-agent collaboration.** A Harness controls agent creation,
   scheduling, result routing and termination. Each agent maintains its own context
   and trajectory.
+- **Standalone Harness evaluation.** Run single-agent or multi-agent workflows
+  with a vLLM server or a model API, including tools, task rewards and saved
+  trajectories, before connecting any RL framework.
 - **Training trajectories from actual execution.** The token backend preserves
   original generated token IDs, sampling logprobs, trainability masks, role weights
   and independent sequence boundaries.
@@ -43,7 +46,7 @@ flowchart LR
     A <--> R
 ```
 
-Evaluation can call a model API. Training injects a generation hook connected to
+Evaluation can use a model API or a vLLM completions server. Training injects a generation hook connected to
 the framework's inference engine. The Harness keeps the collaboration logic;
 the RL framework owns model serving, batching, optimization, checkpoints and policy
 synchronization. See the [architecture guide](docs/architecture.md) for concrete APIs.
@@ -143,6 +146,30 @@ images. PaaS/OpenClaw additionally need their platform SDKs. LocalSandbox execut
 on the host; use a dedicated disposable workspace for trusted tasks. Backend source
 availability and live deployment validation are listed separately in the task guides.
 
+## Evaluate a Harness independently
+
+Fleetor supports both **Chat API** (`chat_api`) and **vLLM completions** (`vllm_api`)
+evaluation. No RL framework is required. The same Harness drives agent scheduling,
+tools, final reward and trajectory recording in both modes.
+
+| Task | API config | vLLM config | Entry point |
+|---|---|---|---|
+| DeepResearch | [API YAML](configs/deepresearch.example.yaml) | [vLLM YAML](configs/deepresearch.vllm.example.yaml) | `scripts/eval_deepresearch.py` |
+| SWE/coding | [API YAML](configs/swe.example.yaml) | [vLLM YAML](configs/swe.vllm.example.yaml) | `scripts/eval_swe.py` |
+
+For example, after configuring your model, search/judge services and task data:
+
+```bash
+python -m pip install -e '.[api,token,deepresearch]'
+python scripts/eval_deepresearch.py --config configs/deepresearch.vllm.example.yaml \
+  --harness branch --max-tasks 1 --concurrency 1 --save-trajectories \
+  --output outputs/deepresearch-vllm.json
+```
+
+Choose `--harness single` for a single-agent comparison. The
+[evaluation guide](docs/evaluation.md) explains model serving, API names, tokenizer
+configuration, task concurrency, scores, saved trajectories and evaluation resume.
+
 ## Connect an RL framework
 
 Reuse the framework's rollout hooks and implement the following boundaries:
@@ -181,9 +208,9 @@ command execution, file operations, test scoring and resource lifecycle.
 
 ## Validation and current scope
 
-The latest recorded local run passed **149 CPU tests**, with **2 tokenizer-dependent
+The latest recorded local run passed **162 CPU tests**, with **2 tokenizer-dependent
 cases skipped**, using public SWE extras and the pinned patched Slime checkout.
-Without Slime, **107 tests passed and 4 skipped**. Installed-wheel SWE checks passed
+An earlier run without Slime passed **107 tests with 4 skipped**. Installed-wheel SWE checks passed
 all 18 cases. Reproduction steps and exact scope are in [VALIDATION.md](VALIDATION.md).
 
 The current tensor formatter is Qwen3-style. The Slime reference covers whole-episode
