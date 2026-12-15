@@ -1,0 +1,440 @@
+{
+  "status": "development release for the existing private Harness2RL repository",
+  "sources": {
+    "fleetor": {
+      "head": "f00622d4482d50621a42e3cdea119c81fb189cf0",
+      "working_tree": "includes local changes"
+    },
+    "slime": {
+      "head": "71bd9a8cf05c868a3f2469fac2b15d6e74c97968",
+      "working_tree": "includes local changes",
+      "integration_base": "a2158f1d90c4530ecb53c38c2e5710aa62ad6f07"
+    }
+  },
+  "copied_files": [
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/__init__.py",
+      "sha256": "04d5b5a89db5f63d18bb7a47d231b81f1eed0f04a7531fe504abdce15884718b"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/agent/__init__.py",
+      "sha256": "bc86b65d9b69d2133ffde0a4de29b2f30de517cb7d9bf5743c7c366a28df5008"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/agent/agent.py",
+      "sha256": "8da17cecf88f69da4d2ff21fdc244323092f085081f09a763efb1e94fe7923b0"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/agent/trajectory.py",
+      "sha256": "ce487391263aa19e1c9d499aa04ee962f918d784b2a3726d61c62951653b744f"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/ares_deepsearch_prompts.py",
+      "sha256": "976dba03d843da085f5871a4386dafa323fa4309b03298917c8423833153c11e"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/compression/__init__.py",
+      "sha256": "bd3ae375bf3def3e2429274a70edd3304e4e4452de75d7b8f61a05e8e67294b2"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/compression/context_manager.py",
+      "sha256": "01ece624aca76905ceace8c13b629b1adf75e4463884887495a3f1c4d7d2444f"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/compression/strategies.py",
+      "sha256": "a7630d78ac0dc2158a84b7f7c445c90f37aacf001c2afc01e334ccaa550fa206"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/compression/strategy_manager.py",
+      "sha256": "d1a5a01aadbec8f16576cf7c5e6f3ac8d98d2829fe6eda3285c7697a50ee4862"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/compression/summary_manager.py",
+      "sha256": "1e054124bcae7e1363faf36cf1473d5b3e77dde1dcf509188eb5fa7755549170"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/config.py",
+      "sha256": "8f523ebea37e9497ea9a6aa1c818e9706ed142c35bf99f65cbccd1dab99d8c5d"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/__init__.py",
+      "sha256": "095ff3fc13fbfc6b2fb8995cd5dc2130adfb883c7dd6e6a02647295de9268124"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/agentic_env_mixin.py",
+      "sha256": "ea9d0bb1239650bdf26ac1f77de73c246bf1f5cf095d371f835421bd4a4915d1"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/base_adapter.py",
+      "sha256": "6470ee815f504d9884525c87b8f4ec68e090dcb88ae6cb1d07e413c2baaf5ff4"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/deep_research/__init__.py",
+      "sha256": "5ac90201ee4f6b46b557588f0ebd56c401699e496b1a84b128cd2a3718e9f56b"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/deep_research/ares_deepsearch_env.py",
+      "sha256": "5327404dbb51f7ee8b02317340ab516726e17f6021b4642d5235280101aa9226"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/deep_research/native_adapter.py",
+      "sha256": "dfd04267b0392c52ad6cd722be9f4f1c856919106d2e58c7faba3c08dd66f368"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/__init__.py",
+      "sha256": "8126cc54724a39e5865993c1853de43e1d98587b2accd44b535161a8920d96cd"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/__init__.py",
+      "sha256": "a7ed8821d606caadf2e3516bf5ca3ad74b2d895de4edb80d25f43866b7e6503a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/ares_0330_prompts.py",
+      "sha256": "036300946d06d6f1a4f188d2766c7dff17927f7febf67e0cbcd6331b64c43929"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/branch_config.py",
+      "sha256": "24001c728115aa2a2fe7d9755fb730968bc2f1ad991d0c7f2199a6d51890fb16"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/branch_harness.py",
+      "sha256": "b0e1b694a8480486d67fdd102b981b12fe463b5bd73bb21127931f8e78246e17"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/branch_sub_agent.py",
+      "sha256": "22e540e35ac0f04ff79ad06ee05bc3369966e15d358fa081cff312123430138a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/branch/deepsearch_current.py",
+      "sha256": "6b005f422e8d5a77db942691475a78fb21cb947c4ec6967c046cced41ab62dd5"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/__init__.py",
+      "sha256": "b513c5860245000cc740d1ba37543159ade4faec660f18fca11042d4fd8e47d4"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/agent_context.py",
+      "sha256": "cf2e035dabd5eb50f5fcfc4d779705df30be936e07171364ee6685d27d2771a0"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/backend/__init__.py",
+      "sha256": "8468d00d6b0cb331f27e0850bda6e7853d8c8dc7b2d88ac2028e69e5a66e5b15"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/backend/base.py",
+      "sha256": "40445041e9a8249d4913c3fb36ba3a0ed0f5915c6973f6d4fb20ac23cfc49c02"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/backend/chat_api.py",
+      "sha256": "24423ab927926f9f9cf57bc58c4b120f6dc7141c7f14532f9582713a0a420f91"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/backend/vllm_api.py",
+      "sha256": "86b8c5b71c1322a81e74f9575abc1d5a58746c5d41ae6519b6b3720e316d7ef8"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/backend/vllm_tensor.py",
+      "sha256": "542147701aba37c7580970265d2380fdf172ace724700edbeef26bef9b98dd74"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/base.py",
+      "sha256": "be19e3e27100f0af4406e16476ff9a8042beb19466d7ddfc35649db40e347f70"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/branch_utils.py",
+      "sha256": "62ac529f16863c1508c9c16f5e1a604621997b8664b63759798f2901b36b0dcc"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/context_manager.py",
+      "sha256": "02191706dc2397092e3078285ea447328a64fa6c8c86ecae86de85388a58fa74"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/common/task.py",
+      "sha256": "18bd316f4c5c893ec2587d1a8bf9b5f88621dd6c1fc08094e3a13d3c9d1c5e62"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/parallel/__init__.py",
+      "sha256": "cab019d867b743b7fc1766fe13def9485789c4ade8398b28ac7a74ecb92b84d5"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/parallel/parallel_harness.py",
+      "sha256": "b9ed71770a46ec255a11eb33c2b7e444aee7f63ecd354a9b05c6bf15e619da75"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/passthrough_harness.py",
+      "sha256": "857a27869b31af16d357f2952118634c876cbcc7a40b714bb1d97cc9c502cfba"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/single/__init__.py",
+      "sha256": "3e64e9df9a2f74d4c28cc51979e3be4ace76aa28d58b469db5d59d257d5ca8ae"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/single/single_agent_harness.py",
+      "sha256": "aa8c1f3d802a316f3e1f749f486c1b69289f59c98e9926d5449240711703ba9a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/harness/unified_orchestrator.py",
+      "sha256": "f8152eec3356318e8ca4ff7f6cdda866f19a46ce6926cacfadbfbad885300ada"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/memory/__init__.py",
+      "sha256": "4ea162923276a67c6a31ce4f35bac1cbab4a0dfe70b611b23ec903aaf4ba7c22"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/memory/store.py",
+      "sha256": "f827e79c15c0a98ba42af16f6c65174125f41cccfd35fc59c9287aa1690ef082"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/trajectory/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/trajectory/recorder.py",
+      "sha256": "17703a488395496b74a1394270e55065907462c2a471232e515ea25c0f4b1eaf"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/types.py",
+      "sha256": "d48f6189b6c9b0044cb29eb83721ef0023b47bc32f1f0d14906f9ac55d62d478"
+    },
+    {
+      "source": "slime",
+      "path": "examples/fleetor_rl/generate.py",
+      "sha256": "f26a24e35de0b8100e9e08c4494b119b958310148001840eab793c9be8fc211d"
+    },
+    {
+      "source": "slime",
+      "path": "examples/fleetor_rl/sglang_bridge.py",
+      "sha256": "a233fc9d6e81b472e0b476b733cec6cb1804a3a43d3bc236e8e49508fa036ff9"
+    },
+    {
+      "source": "slime",
+      "path": "examples/fleetor_rl/trajectory_to_sample.py",
+      "sha256": "dc995be52f67eb225efebca083cf572682a5a562adc4228f3e50e8c3635a8658"
+    },
+    {
+      "source": "slime",
+      "path": "examples/fleetor_rl/reward_grouping.py",
+      "sha256": "058c5d3814e610f31fff958d27340a8171bd7f0aa9d8825b08aeaa3a09018457"
+    },
+    {
+      "source": "slime",
+      "path": "examples/fleetor_rl/browsecomp_task.py",
+      "sha256": "c1f8ccbd26854af85bc7058a0cbaecf5d62f2e98bf40dd015456ebd4c868e341"
+    },
+    {
+      "source": "fleetor",
+      "path": "scripts/eval_deepresearch.py",
+      "sha256": "6352fadc5a72ff7bd701cf6db580bc702f2e8916d6a95be64ed27b95e8750aac"
+    },
+    {
+      "source": "fleetor",
+      "path": "tests/conftest.py",
+      "sha256": "3ae5bfbcad39356552fade93b58d8f8c07a4fe29bb08d59e2abb142f72447358"
+    },
+    {
+      "source": "fleetor",
+      "path": "tests/test_harness_ci.py",
+      "sha256": "91a24066e2a50cdb8a4e98a4891efcb9c32554e01238c7a724c56e88c31fb834"
+    },
+    {
+      "source": "fleetor",
+      "path": "tests/test_deepsearch_current.py",
+      "sha256": "c5422e5a41c55925be3a43e0fb7f4079d48196b3c482987d0a43965a707be6ac"
+    },
+    {
+      "source": "fleetor",
+      "path": "tests/test_deepsearch_orchestrator_budget.py",
+      "sha256": "4bd4e222f84b924a5c1a8ffc147bcc104f9940935cddfd830a0c4779ef9f9e44"
+    },
+    {
+      "source": "fleetor",
+      "path": "tests/test_tool_call_diagnostics.py",
+      "sha256": "47c72a7b4151fda39269b386c7f7064c5900942a50b3c9017261124ad5a24a6e"
+    },
+    {
+      "source": "fleetor",
+      "path": "scripts/eval_swe.py",
+      "sha256": "1aa71bf858ae9170a4d6dd2e8d6fdbced7f794b388e02339ccfabb9b56b4698a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/ares_env.py",
+      "sha256": "e7c8f7ebc8a58dfb8be593464b03c418772624201698a4a5b553fffa9741c02a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/__init__.py",
+      "sha256": "f4e828586dd61450c0d72e0ee78aebd042efb728b1fca5a994f982647a0ea815"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/ares_openclaw_env.py",
+      "sha256": "6ae96b6f1323623724f602eee04eabdb191864a53b80dd9341f133fc86f6ee6f"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/ares_swe_env.py",
+      "sha256": "3227cbd599a1e5f60df96c8eb93022e284ba5a611b07e18bf23dd2fc31f0771b"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/openclaw_adapter.py",
+      "sha256": "cd41375ea7a46ace8ba8c6117808c43d8d9e39ac4fcbaad806947b17c3366c1a"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/paas_adapter.py",
+      "sha256": "50d9c133dee15ecceea7916b239b3567b767ecbe043d3d324ed7510eee08af6c"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_prompts.py",
+      "sha256": "cb2d7c65180116a363cfc294260c481c3105c0e2cc679a2f12c5c6906f31ff0b"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tool_scripts/execute_bash.py",
+      "sha256": "fe4e7cfa69e1b495b7e4393ba34e532a24ff14dd9fb349f92363073887d9350e"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tool_scripts/file_editor.py",
+      "sha256": "d8e3c07359542267a474fbf0d24ba2907b9abb4725acc56d6fa3c7d0f1f8b443"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tool_scripts/finish.py",
+      "sha256": "fbf1d05339d74a9d89ae43fbd7c84aa67d9015f2e85a00bc051874f72e56ebff"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tool_scripts/search.py",
+      "sha256": "04d028a123ccca227a7f997bad7c6ab0504b04d2b6f7fe0a9c085eb4b39e14b5"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tool_scripts_loader.py",
+      "sha256": "004eedd1f4fb0d29cbf161d42fd3563479a80ed685cac5491975b296306beed0"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/env/swe/r2egym_tools.py",
+      "sha256": "dd4285c005d50978482167962ccccd52cfe6af3397a67031cb84806d445d63ae"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/__init__.py",
+      "sha256": "bb4b5c196cd47aa1d37f349097869e129ad05ac63504dd6d2c1db5308464beb5"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/docker_sandbox.py",
+      "sha256": "79f013182e3b310dbabab850e101eae315a54637fdc77d01ed9b1b79c457e7e0"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/local_sandbox.py",
+      "sha256": "16e46187cefb02c8f3dae450b98aa6e25ef9b61a28435896fc887237bf6717f1"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/openclaw_sandbox.py",
+      "sha256": "4c98ab167401d30995c0d29bcf362ba6b4021bd34aa1c073641220c4903e3313"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/paas_sandbox.py",
+      "sha256": "b1cf02fa15f0aef4ec5049c4995c8ce8c17e1a2efb031e191f63d61dda7831be"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/r2e_log_parser.py",
+      "sha256": "c5ef365f80437f72032a7fb90a1fe8cb3def05da15fd711c7ba857e66469c4c8"
+    },
+    {
+      "source": "fleetor",
+      "path": "src/fleetor/sandbox/swebench_grading.py",
+      "sha256": "7d68922c0d9259763e4d457821d3e33d5c52b80c30930bcff69fbe5566b96e72"
+    }
+  ],
+  "hash_semantics": "Hashes describe input working-tree files before release-copy edits; they are not hashes of final release files.",
+  "swe_retention": {
+    "note": "Full source implementations retained. Release-only adaptations are documented in docs/swe.md; private SDKs and deployment data are not bundled.",
+    "source_files": [
+      "scripts/eval_swe.py",
+      "src/fleetor/env/ares_env.py",
+      "src/fleetor/env/swe/__init__.py",
+      "src/fleetor/env/swe/ares_openclaw_env.py",
+      "src/fleetor/env/swe/ares_swe_env.py",
+      "src/fleetor/env/swe/openclaw_adapter.py",
+      "src/fleetor/env/swe/paas_adapter.py",
+      "src/fleetor/env/swe/r2egym_prompts.py",
+      "src/fleetor/env/swe/r2egym_tool_scripts/execute_bash.py",
+      "src/fleetor/env/swe/r2egym_tool_scripts/file_editor.py",
+      "src/fleetor/env/swe/r2egym_tool_scripts/finish.py",
+      "src/fleetor/env/swe/r2egym_tool_scripts/search.py",
+      "src/fleetor/env/swe/r2egym_tool_scripts_loader.py",
+      "src/fleetor/env/swe/r2egym_tools.py",
+      "src/fleetor/sandbox/__init__.py",
+      "src/fleetor/sandbox/docker_sandbox.py",
+      "src/fleetor/sandbox/local_sandbox.py",
+      "src/fleetor/sandbox/openclaw_sandbox.py",
+      "src/fleetor/sandbox/paas_sandbox.py",
+      "src/fleetor/sandbox/r2e_log_parser.py",
+      "src/fleetor/sandbox/swebench_grading.py"
+    ]
+  },
+  "destination": {
+    "repository": "https://github.com/miaoyuchun/Harness2RL",
+    "branch": "main",
+    "existing_base": "8f1276af78993249c479fb3297554838ad400552",
+    "existing_license": "Apache-2.0; LICENSE preserved byte-for-byte",
+    "readme": "Rewritten in English and Chinese using the existing README narrative and verified release interfaces."
+  }
+}

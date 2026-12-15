@@ -1,0 +1,46 @@
+name: CPU contracts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      PYTHONPATH: "src:examples/slime:."
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e '.[dev,deepresearch,swe]'
+      - run: python -m examples.mock_branch.demo
+      - run: python -m examples.swe.tools_smoke
+      - run: python -m pytest -q -p no:cacheprovider
+      - run: python -m build
+  slime-contract:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      PYTHONPATH: "src:examples/slime:."
+      SLIME_ROOT: /tmp/slime-contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e '.[dev,deepresearch,token]'
+      - name: Prepare exact Slime source and apply patch
+        run: |
+          git init "$SLIME_ROOT"
+          git -C "$SLIME_ROOT" remote add origin https://github.com/THUDM/slime.git
+          git -C "$SLIME_ROOT" fetch --depth 1 origin "$(cat examples/slime/SLIME_COMMIT)"
+          git -C "$SLIME_ROOT" checkout --detach FETCH_HEAD
+          git -C "$SLIME_ROOT" apply --check "$GITHUB_WORKSPACE/examples/slime/patches/0001-multi-agent-contract.patch"
+          git -C "$SLIME_ROOT" apply "$GITHUB_WORKSPACE/examples/slime/patches/0001-multi-agent-contract.patch"
+      - run: python -m pytest tests/test_slime_contract.py tests/test_slime_lifecycle.py -q -p no:cacheprovider

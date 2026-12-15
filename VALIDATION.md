@@ -1,0 +1,144 @@
+# Local release validation
+
+Date: 2026-12-15, after the integration-contract fixes and SWE/coding retention.
+This records local checks, not a hosted CI or GPU training result. The changes are described in
+[release scope](docs/release_scope.md).
+
+## Results
+
+| Check | Result | Scope |
+|---|---|---|
+| Complete CPU suite | **149 passed, 2 skipped** | Exact patched temporary Slime source; tokenizer-dependent cases skipped because no model directory was supplied in this round |
+| Standalone default test entry | **107 passed, 4 skipped** | No SLIME_ROOT or extra PYTHONPATH; skips are the two external-Slime modules and two tokenizer cases |
+| Installed SWE package checks | **18 passed + tool smoke passed** | Fresh wheel target; module-origin assertion; real packaged CLI resources and source-only examples |
+| Prior installed-package checks | **52 passed** | Installed core wheel plus source-only Slime example; origin assertions prevent borrowing the release src tree |
+| Direct test-file invocation | **22 + 30 passed** | Both modified test files also run via python tests/file.py |
+| Ray submission example | CPU contract passed | Actual command/runtime_env construction, custom task propagation, dry-run with no cluster contact; local Ray CLI flags checked |
+| Deterministic branch example | Passed | Reward 1, one main and two sub trajectories; runs from the installed core with training/API SDKs blocked |
+| Data preparation CLI | Previously passed | Source example with installed core produces prompt records from the bundled example task |
+| Single-project wheel/sdist | Built and inspected | One harness2rl distribution; core in wheel, example code and patch in source distribution; one pyproject.toml |
+| Slime patch application | Previously passed; patch unchanged | Five-file patch reversed in a temporary copy, checked/applied to its clean state, and compared byte-for-byte with the patched reference |
+| Normal-path trajectory regression | Passed | Generic and strict role-selection cases continue to preserve generated IDs, logprobs, weights and task rewards |
+| Syntax and publication hygiene | Passed | Python parsing, shell syntax, local Markdown targets, no symlinks or known internal paths/endpoints/credential literals |
+| Modification scope | Release directory only | No original code, experiment, checkpoint, cluster or W&B mutation; prior source-integrity audit covered 209 Fleetor and 656 Slime files |
+
+The original 108-case run included two supplied local Qwen3 tokenizer checks.
+Those tokenizer checks were not rerun in this round. The previous round added 25 behavioral
+cases for the integration review. SWE retention adds 18 cases; 149 tests now pass
+without an external tokenizer, with the public SWE extras installed.
+The unchanged Slime patch retains its previous application validation. Core token
+validation now intentionally rejects invalid records and overlong input contexts.
+
+## Regression coverage
+
+- Missing/nonfinite/misaligned sampling logprobs, altered context prefixes, invalid
+  token IDs/masks and internal export-state misalignment fail explicitly.
+- Masks select generated IDs/logprobs together; overlong inputs are rejected without
+  silently cropping the request context.
+- Harness/orchestrator setup failures close acquired environments while preserving
+  visible configuration errors; execution errors return removed samples.
+- Removed episodes leave valid GRPO mean/std unchanged, including std normalization,
+  all-removed groups and a single valid episode. Real zero-reward answers remain.
+- Task selection survives train.sh, and the Ray example carries actual runtime
+  settings through a private temporary file. Dry-run neither contacts a cluster
+  nor prints task credential values.
+
+- Shared JSONL/Parquet parsing: nested, dotted-column, flat and message-list
+  questions, including Parquet array values; invalid/empty scored tasks fail.
+- Strict and generic branch role selection, contradictory flags, and sub-only
+  episodes with no sub-agent trajectory. Single-agent segments carry main identity.
+- Serial versus parallel asynchronous dispatch of both model and tool calls.
+- Repeated asyncio.run calls, concurrent episodes and loop-owned executor reuse.
+- Effective top_p overrides, pre-cast binary mask validation and malformed input.
+- Bare-list and wrapped search results; answer-independent must_search checks,
+  including invalid queries and failed searches.
+- Full adapter execution with real Slime Samples, real SGLang bridge and real
+  Harness/environment/conversion logic. Tokenizer loading and model HTTP responses
+  are scripted; DeepResearch search uses httpx.MockTransport.
+- Raw token/logprob conservation, role weights, episode identity, GRPO grouping,
+  failed-sample cleanup, actual DP scheduling and CP=1 loss/gradient arithmetic.
+- Isolated Slime test invocation and installed-wheel invocation, so another
+  checkout's examples package cannot mask an import error.
+
+## Reproduce
+
+Use a dedicated environment and the installation instructions in README.md.
+Prepare the exact separate Slime checkout using examples/slime/README.md.
+From this release directory:
+
+```bash
+python -m pip install -e '.[dev,deepresearch,token,swe]'
+
+# Complete run: the tokenizer directory is supplied explicitly and read locally.
+SLIME_ROOT=/path/to/pinned-patched-slime \
+LITELLM_LOCAL_MODEL_COST_MAP=True \
+python -m pytest -c pyproject.toml tests \
+  --model=/path/to/local/Qwen3-tokenizer -q -p no:cacheprovider
+
+# Without external Slime/tokenizer, the standalone subset remains runnable.
+python -m pytest -q -p no:cacheprovider
+
+python -m examples.mock_branch.demo
+python -m build
+bash -n examples/slime/train.sh
+
+# With required model/path environment variables set as in the example guide:
+python examples/slime/submit_ray.py --address http://ray-head:8265 --dry-run
+```
+
+Local runtime: Python 3.10.16, torch 2.7.1, transformers 4.55.4, httpx 0.28.1,
+pandas 2.3.2, pyarrow 21.0.0 and pytest 9.2.0. Validation used a temporary virtual
+environment with existing system packages available. Installation checks used
+`--no-deps` into fresh temporary targets and asserted core and example module origins. They do not
+certify a clean CUDA deployment or every allowed dependency-version combination.
+The Python 3.10/3.12 hosted CI matrix has not been executed here. The integration-contract cases were added to existing test files; SWE retention
+adds tests/test_swe_reference.py. Both are collected by this release CI. This
+standalone release has no Slime workflow generator or fixed Slime CI matrix.
+
+## SWE/coding retention checks
+
+- **18 SWE checks passed**: real executable tool CLIs create/edit/insert/undo/view,
+  search, Bash and finish; shell quoting and editor aliases; SDK-free core/provider
+  imports; missing-SDK errors before remote side effects; PaaS upload/config/cleanup
+  using an in-memory SDK; complete single/branch Harness episodes using scripted
+  generation; Docker/OpenClaw lifecycle contracts; final evaluation reward before
+  cleanup; real SWE-bench and R2E success/regression/missing-test scoring fixtures.
+- Wheel/sdist inspected: executable tool sources, optional gateway adapter and graders
+  are in the wheel; guides, configuration, tests and examples are in the source
+  distribution. Installed-wheel tests confirm the source tree does not mask missing
+  package resources.
+- Reference public packages used: swebench 4.1.0, docker 7.1.0, chardet 7.4.3.
+  These were installed only into the temporary release-validation environment.
+  Public SWE optional dependencies are required to reproduce all SWE checks;
+  without them the relevant tool/official-grader tests skip.
+- All 21 newly copied source files retain their original source hashes. AST inventory
+  confirms original classes/functions/methods remain, including the OpenClaw gateway
+  class moved into a lazily imported module. This is a source-retention check, not
+  proof of unchanged behavior under every external SDK version.
+- Real Docker/PaaS/OpenClaw containers, private SDKs, task data/images, external LLMs
+  and SWE RL updates were not exercised. The original unimplemented OpenClawAdapter
+  now fails explicitly; the implemented sandbox and queue-backed wrapper are retained.
+- This release adds one new CPU test file to its own CI collection and runs the tool
+  example in CI. It does not alter the original Fleetor/Slime repositories or CI.
+
+## Remaining validation and unsupported behavior
+
+- No actual Ray job was submitted. No real SGLang model generation, GPU PPO/GRPO optimizer step, policy weight
+  synchronization, or subsequent sampling with updated weights was launched.
+- CPU loss tests use real reducer code with CP=1 rank queries stubbed. Distributed
+  CP/DP collectives and GPU numerical behavior remain unverified.
+- Qwen3 tests verify initial prompt rendering only. Full multi-turn template
+  conformance, reasoning modes and inference-engine logprob correctness remain open.
+- ParallelHarness, PassthroughHarness and compression/memory combinations remain
+  uncertified training configurations. Generic branch concurrency is tested.
+- Whole-episode shared terminal rewards are the adapter's current contract.
+  Fine-grained truncation/bootstrap semantics and partial-rollout continuation are
+  not implemented by this release; successful conversion still marks COMPLETED.
+- The destination repository's existing Apache-2.0 LICENSE is retained. Third-party
+  provenance review remains relevant before a public release. Private GitHub
+  synchronization is separate from the runtime-validation results recorded here.
+
+All source edits are confined to this independent release directory. Original
+repositories, experiment processes, checkpoints and W&B runs were not modified.
+Temporary environments, detailed test logs, package builds and integrity snapshots
+are outside the release tree.

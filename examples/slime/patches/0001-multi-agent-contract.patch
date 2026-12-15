@@ -1,0 +1,203 @@
+diff --git a/slime/ray/rollout.py b/slime/ray/rollout.py
+--- a/slime/ray/rollout.py
++++ b/slime/ray/rollout.py
+@@ -34,11 +34,13 @@
+ logging.getLogger("httpx").setLevel(logging.WARNING)
+ logging.getLogger("httpcore").setLevel(logging.WARNING)
+ 
++from slime.utils.multi_agent_contract import validate_loss_weights, get_episode_level_passrate_rewards
++
+ logger = logging.getLogger(__name__)
+ 
+ _ROLLOUT_DATA_TENSOR_DTYPES = {
+     "tokens": torch.long,
+-    "loss_masks": torch.int,
++    "loss_masks": torch.float32,  # Preserve fractional role weights.
+     "rollout_log_probs": torch.float32,
+     "rollout_top_p_token_ids": torch.int32,
+     "rollout_top_p_token_offsets": torch.int32,
+@@ -758,6 +760,7 @@
+             if sample.remove_sample:
+                 sample.loss_mask = [0] * sample.response_length
+             loss_masks.append(sample.loss_mask)
++        validate_loss_weights(loss_masks, calculate_per_token_loss=self.args.calculate_per_token_loss)
+         train_data["loss_masks"] = loss_masks
+ 
+         # Per-rollout aggregate, precomputed at the step level (where we can
+@@ -784,6 +787,13 @@
+                 sample.metadata["raw_reward"] if sample.metadata and "raw_reward" in sample.metadata else sample.reward
+                 for sample in samples
+             ]
++
++        passrate_raw_reward = get_episode_level_passrate_rewards(
++            train_data["raw_reward"], rollout_ids,
++            [sample.group_index for sample in samples],
++        )
++        if passrate_raw_reward is not None:
++            train_data["passrate_raw_reward"] = passrate_raw_reward
+ 
+         # For rollout buffer
+         if samples[0].metadata and "round_number" in samples[0].metadata:
+@@ -877,7 +887,7 @@
+                     continue
+                 rollout_data[key] = [data[key][j] for j in partition]
+             # keys that need to be splited at train side
+-            for key in ["raw_reward", "total_lengths"]:
++            for key in ["raw_reward", "passrate_raw_reward", "total_lengths"]:
+                 if key not in data:
+                     continue
+                 rollout_data[key] = data[key]
+diff --git a/slime/backends/megatron_utils/actor.py b/slime/backends/megatron_utils/actor.py
+--- a/slime/backends/megatron_utils/actor.py
++++ b/slime/backends/megatron_utils/actor.py
+@@ -233,7 +233,7 @@
+             t.to(device=device, dtype=torch.long, non_blocking=True) for t in rollout_data["tokens"]
+         ]
+         rollout_data["loss_masks"] = [
+-            t.to(device=device, dtype=torch.int, non_blocking=True) for t in rollout_data["loss_masks"]
++            t.to(device=device, dtype=torch.float32, non_blocking=True) for t in rollout_data["loss_masks"]
+         ]
+         if "rollout_mask_sums" in rollout_data:
+             # Promote precomputed per-rollout mask totals to GPU tensors here
+diff --git a/slime/backends/megatron_utils/loss.py b/slime/backends/megatron_utils/loss.py
+--- a/slime/backends/megatron_utils/loss.py
++++ b/slime/backends/megatron_utils/loss.py
+@@ -23,6 +23,7 @@
+     get_reinforce_plus_plus_returns,
+ )
+ from slime.utils.types import RolloutBatch
++from slime.utils.multi_agent_contract import loss_mask_token_count
+ 
+ from .cp_utils import (
+     all_gather_with_cp,
+@@ -726,7 +727,7 @@
+         cp_rank = mpu.get_context_parallel_rank()
+         for reward, k in zip(old_rewards, kl, strict=False):
+             k *= kl_coef
+-            if cp_rank == 0:
++            if cp_rank == 0 and k.numel() > 0:
+                 k[-1] += reward
+             rewards.append(k)
+         advantages, returns = get_advantages_and_returns_batch(
+@@ -1246,7 +1247,7 @@
+         - `logging_dict` has keys "keys" (list of str metric names) and
+           "values" (1D tensor: [count, metric1, metric2, ...]).
+     """
+-    num_tokens = sum([torch.clamp_min(loss_mask.sum(), 1) for loss_mask in batch["loss_masks"]])
++    num_tokens = loss_mask_token_count(batch["loss_masks"])
+ 
+     sum_of_sample_mean = get_sum_of_sample_mean(
+         batch["total_lengths"],
+diff --git a/slime/backends/megatron_utils/data.py b/slime/backends/megatron_utils/data.py
+--- a/slime/backends/megatron_utils/data.py
++++ b/slime/backends/megatron_utils/data.py
+@@ -284,6 +284,7 @@
+                 "sample_indices",
+                 "rollout_ids",
+                 "rollout_mask_sums",
++                "passrate_raw_reward",
+                 "rollout_top_p_token_ids",
+                 "rollout_top_p_token_offsets",
+                 "rollout_routed_experts",
+@@ -479,16 +480,11 @@
+     estimated per problem and averaged.
+     """
+     if mpu.get_tensor_model_parallel_rank() == 0 and mpu.is_pipeline_last_stage():
+-        log_dict = {}
+-        for key, val in rollout_data.items():
+-            if key != "raw_reward":
+-                continue
+-
+-            log_dict |= compute_pass_rate(
+-                flat_rewards=val,
+-                group_size=args.n_samples_per_prompt,
+-                num_groups=args.rollout_batch_size,
+-            )
++        log_dict = compute_pass_rate(
++            flat_rewards=rollout_data.get("passrate_raw_reward", rollout_data["raw_reward"]),
++            group_size=args.n_samples_per_prompt,
++            num_groups=args.rollout_batch_size,
++        )
+ 
+         gather_log_data("passrate", args, rollout_id, log_dict)
+ 
+diff --git a/slime/utils/multi_agent_contract.py b/slime/utils/multi_agent_contract.py
+new file mode 100644
+--- /dev/null
++++ b/slime/utils/multi_agent_contract.py
+@@ -0,0 +1,75 @@
++from __future__ import annotations
++from typing import Any
++# Slime integration utilities extracted for CPU contract testing.
++# See third_party/slime/LICENSE in the Harness2RL distribution for provenance.
++import math
++import torch
++
++
++def validate_loss_weights(loss_masks, *, calculate_per_token_loss=False):
++    """Validate before DP distribution, so every rank sees the same outcome.
++
++    The release supports fractional role weights with episode-mean reduction.
++    Fractional per-token normalization requires a separate weighted denominator
++    throughout Megatron and is deliberately rejected here.
++    """
++    for mask in loss_masks:
++        for value in mask:
++            value = float(value)
++            if not math.isfinite(value) or value < 0:
++                raise ValueError("loss weights must be finite and nonnegative")
++            if calculate_per_token_loss and value not in (0.0, 1.0):
++                raise ValueError("fractional role weights require episode-mean loss; disable --calculate-per-token-loss")
++
++
++def loss_mask_token_count(loss_masks):
++    """Integer count for Megatron; loss weights retain their float denominators.
++
++    Keep the existing minimum-one count for an all-masked sample. In the
++    supported weighted episode-mean path, this token count is not the loss divisor.
++    """
++    return sum((mask > 0).sum().clamp_min(1) for mask in loss_masks)
++
++
++def get_episode_level_passrate_rewards(
++    raw_rewards: list[Any],
++    rollout_ids: list[Any],
++    group_indices: list[Any],
++) -> list[Any] | None:
++    """Return prompt-grouped episode rewards when rollouts fan out into siblings.
++
++    A branch rollout can produce one training sample per agent. Those sibling
++    samples share a rollout id and reward, but pass@k must still count the
++    original episode exactly once. Returning ``None`` for ordinary one-sample
++    rollouts keeps the single/main-only data path unchanged.
++    """
++    if not (len(raw_rewards) == len(rollout_ids) == len(group_indices)):
++        raise ValueError(
++            "passrate reward metadata must have matching lengths: "
++            f"raw_rewards={len(raw_rewards)}, rollout_ids={len(rollout_ids)}, "
++            f"group_indices={len(group_indices)}"
++        )
++
++    if len(set(rollout_ids)) == len(rollout_ids):
++        return None
++
++    episode_info: dict[Any, tuple[Any, Any]] = {}
++    group_to_rollout_ids: dict[Any, list[Any]] = {}
++    for raw_reward, rollout_id, group_index in zip(raw_rewards, rollout_ids, group_indices, strict=True):
++        if rollout_id in episode_info:
++            previous_group, previous_reward = episode_info[rollout_id]
++            if previous_group != group_index or previous_reward != raw_reward:
++                raise ValueError(
++                    "samples sharing a rollout_id must also share group_index and raw_reward: "
++                    f"rollout_id={rollout_id!r}"
++                )
++            continue
++
++        episode_info[rollout_id] = (group_index, raw_reward)
++        group_to_rollout_ids.setdefault(group_index, []).append(rollout_id)
++
++    return [
++        episode_info[rollout_id][1]
++        for rollout_ids_in_group in group_to_rollout_ids.values()
++        for rollout_id in rollout_ids_in_group
++    ]

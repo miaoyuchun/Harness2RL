@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "harness2rl"
+version = "0.1.0.dev0"
+description = "A plug-and-play multi-agent harness framework for RL"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "third_party/slime/LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+api = ["openai>=1.0", "litellm>=1.40", "nest-asyncio>=1.5"]
+deepresearch = ["httpx>=0.24", "pandas>=2.0", "pyarrow>=12"]
+tools = ["chardet>=5"]
+swe = ["chardet>=5", "swebench>=4.0"]
+docker = ["chardet>=5", "swebench>=4.0", "docker>=7.0", "datasets>=3.0"]
+token = ["transformers>=4.55"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "build", "hatchling"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fleetor"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/scripts", "/configs", "/examples", "/tests", "/docs", "/tools", "/third_party", "/README.md", "/README_zh.md", "/VALIDATION.md", "/CONTRIBUTING.md", "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/PROVENANCE.json", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "examples/slime", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["tokenizer: requires a user-supplied local model tokenizer"]
